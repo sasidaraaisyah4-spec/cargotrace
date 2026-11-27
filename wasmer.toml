@@ -1,0 +1,18 @@
+[package]
+name = "cargotrace"
+version = "1.0.0"
+description = "CargoTrace - Global Shipment Visibility & Tracking Platform"
+
+[dependencies]
+"php/php" = ">=8.1"
+
+[fs]
+"/app" = "."
+
+[[command]]
+name = "run"
+module = "php/php:php"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["-t", "/app/public", "-S", "0.0.0.0:8080"]
