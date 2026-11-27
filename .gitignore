@@ -13,3 +13,6 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+
+/public/PANDUAN_HOSTING_DAN_DEMO_UAS_CARGOTRACE.docx
+*.docx

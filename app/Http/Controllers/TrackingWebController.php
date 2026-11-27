@@ -39,16 +39,41 @@ class TrackingWebController extends Controller
             ])->where('tracking_number', trim($trackingNumber))->first();
 
             if ($shipment) {
-                // Generate structured map dataset (Line: Origin -> Checkpoints -> Destination)
                 $mapData = $this->externalApiService->getMapData($shipment);
-
-                // Fetch real-time weather at current position
                 $currLat = $mapData['current_position']['latitude'];
                 $currLng = $mapData['current_position']['longitude'];
                 $weatherData = $this->externalApiService->getCurrentWeather($currLat, $currLng);
             }
         }
 
-        return view('welcome', compact('shipment', 'trackingNumber', 'searched', 'mapData', 'weatherData'));
+        // Global Active Fleet Dataset for the Global Live Map Section
+        $globalShipments = Shipment::with([
+            'carrier',
+            'originLocation',
+            'destinationLocation',
+            'trackingEvents' => function ($q) {
+                $q->with('location')->orderBy('occurred_at', 'asc');
+            }
+        ])->where('status', '!=', 'cancelled')->get();
+
+        $globalMapRoutes = [];
+        foreach ($globalShipments as $s) {
+            $data = $this->externalApiService->getMapData($s);
+            $globalMapRoutes[] = [
+                'id' => $s->id,
+                'tracking_number' => $s->tracking_number,
+                'carrier' => $s->carrier->name ?? 'CargoTrace',
+                'status' => $s->status,
+                'origin' => $s->originLocation->name ?? $s->sender_name,
+                'destination' => $s->destinationLocation->name ?? $s->recipient_name,
+                'is_delayed' => (bool) $s->is_delayed,
+                'delay_hours' => $s->delay_hours,
+                'delay_severity' => $s->delay_severity,
+                'polyline' => $data['polyline'],
+                'points' => $data['points'],
+            ];
+        }
+
+        return view('welcome', compact('shipment', 'trackingNumber', 'searched', 'mapData', 'weatherData', 'globalMapRoutes', 'globalShipments'));
     }
 }

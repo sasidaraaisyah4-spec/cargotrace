@@ -63,6 +63,7 @@ class DashboardWebController extends Controller
 
         // Chart.js Data 1: Status Distribution
         $statuses = ['created', 'picked_up', 'in_transit', 'out_for_delivery', 'exception', 'delivered', 'cancelled'];
+        $statusLabels = ['CREATED', 'PICKED UP', 'IN TRANSIT', 'OUT FOR DELIVERY', 'EXCEPTION', 'DELIVERED', 'CANCELLED'];
         $statusCounts = [];
         foreach ($statuses as $st) {
             $statusCounts[] = (clone $query)->where('status', $st)->count();
@@ -87,6 +88,7 @@ class DashboardWebController extends Controller
             'delayedShipments',
             'openExceptions',
             'statuses',
+            'statusLabels',
             'statusCounts',
             'carriers',
             'recentShipments'
@@ -281,6 +283,128 @@ class DashboardWebController extends Controller
         $notif = Notification::where('user_id', Auth::id())->findOrFail($id);
         $notif->markAsRead();
         return back()->with('success', 'Notifikasi ditandai telah dibaca.');
+    }
+
+    /**
+     * Carriers Master Data View
+     */
+    public function carriers()
+    {
+        $carriers = Carrier::withCount('shipments')->orderBy('name')->get();
+        return view('dashboard.carriers', compact('carriers'));
+    }
+
+    public function storeCarrier(Request $request)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'code' => 'required|string|max:50|unique:carriers,code',
+            'status' => 'required|in:active,inactive',
+            'contact_person' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'email' => 'nullable|email|max:255',
+        ]);
+
+        Carrier::create($validated);
+        return back()->with('success', 'Carrier baru berhasil ditambahkan.');
+    }
+
+    /**
+     * Locations Master Data View
+     */
+    public function locations()
+    {
+        $locations = Location::orderBy('name')->get();
+        return view('dashboard.locations', compact('locations'));
+    }
+
+    public function storeLocation(Request $request)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'code' => 'required|string|max:50|unique:locations,code',
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:hub,warehouse,port,checkpoint',
+            'address' => 'required|string',
+            'city' => 'required|string|max:100',
+            'country_code' => 'required|string|max:10',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+        ]);
+
+        Location::create($validated);
+        return back()->with('success', 'Lokasi hub baru berhasil ditambahkan.');
+    }
+
+    /**
+     * Audit Trail Logs View (Admin Only)
+     */
+    public function auditLogs()
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Akses ditolak. Hanya Administrator yang dapat melihat Audit Logs.');
+        }
+
+        $logs = \App\Models\AuditLog::with('user')->latest()->paginate(15);
+        return view('dashboard.audit_logs', compact('logs'));
+    }
+
+    /**
+     * Dedicated Live Fleet & Cargo Map View
+     */
+    public function liveMap()
+    {
+        $user = Auth::user();
+
+        // Query shipments visible to current role (excluding cancelled)
+        $query = Shipment::with([
+            'carrier',
+            'originLocation',
+            'destinationLocation',
+            'trackingEvents' => function ($q) {
+                $q->with('location')->orderBy('occurred_at', 'asc');
+            },
+            'openExceptions'
+        ])->where('status', '!=', 'cancelled');
+
+        if ($user->role === 'customer') {
+            $query->where('user_id', $user->id);
+        }
+
+        $shipments = $query->get();
+
+        // Compile multi-shipment GeoJSON map dataset
+        $fleetRoutes = [];
+        foreach ($shipments as $shipment) {
+            $mapData = $this->externalApiService->getMapData($shipment);
+            $fleetRoutes[] = [
+                'id' => $shipment->id,
+                'tracking_number' => $shipment->tracking_number,
+                'status' => $shipment->status,
+                'carrier' => $shipment->carrier->name ?? 'CargoTrace',
+                'sender' => $shipment->sender_name,
+                'recipient' => $shipment->recipient_name,
+                'origin' => $shipment->originLocation->name ?? $shipment->sender_address,
+                'destination' => $shipment->destinationLocation->name ?? $shipment->recipient_address,
+                'is_delayed' => (bool) $shipment->is_delayed,
+                'delay_hours' => $shipment->delay_hours,
+                'delay_severity' => $shipment->delay_severity,
+                'total_weight' => $shipment->total_weight,
+                'total_volume' => $shipment->total_volume,
+                'polyline' => $mapData['polyline'],
+                'points' => $mapData['points'],
+                'current_position' => $mapData['current_position'],
+            ];
+        }
+
+        return view('dashboard.live_map', compact('shipments', 'fleetRoutes'));
     }
 }
 

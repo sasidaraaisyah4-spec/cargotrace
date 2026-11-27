@@ -6,83 +6,85 @@
 @section('content')
 <div class="space-y-8">
     
-    <!-- Top KPI Cards Row -->
+    <!-- Top KPI Cards Row (#0B1957, #9ECCFA, #D1E8FF, #F8F3EA) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
-        <!-- Total Shipments -->
-        <div class="glass-panel p-5 rounded-2xl shadow-xl flex items-center justify-between">
+        
+        <!-- Total Shipments (Navy Pill Card) -->
+        <div class="bg-[#0B1957] text-white p-6 rounded-3xl shadow-xl flex items-center justify-between border border-[#9ECCFA]/20">
             <div>
-                <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider block">Total Kargo</span>
-                <span class="text-3xl font-black text-white font-mono mt-1 block">{{ $totalShipments }}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#9ECCFA] block">Total Kargo</span>
+                <span class="text-3xl font-black font-serif-title mt-1 block">{{ $totalShipments }}</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-xl border border-blue-500/20">
+            <div class="w-12 h-12 rounded-2xl bg-[#9ECCFA] text-[#0B1957] flex items-center justify-center text-xl shadow">
                 <i class="fa-solid fa-boxes-stacked"></i>
             </div>
         </div>
 
-        <!-- In Transit -->
-        <div class="glass-panel p-5 rounded-2xl shadow-xl flex items-center justify-between">
+        <!-- In Transit (Sky Blue Card) -->
+        <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-[#0B1957]/10 flex items-center justify-between">
             <div>
-                <span class="text-xs text-cyan-400 font-semibold uppercase tracking-wider block">Dalam Perjalanan</span>
-                <span class="text-3xl font-black text-cyan-400 font-mono mt-1 block">{{ $inTransitShipments }}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#0B1957]/60 block">Dalam Perjalanan</span>
+                <span class="text-3xl font-black font-serif-title text-[#0B1957] mt-1 block">{{ $inTransitShipments }}</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xl border border-cyan-500/20">
+            <div class="w-12 h-12 rounded-2xl bg-[#D1E8FF] text-[#0B1957] flex items-center justify-center text-xl">
                 <i class="fa-solid fa-ship"></i>
             </div>
         </div>
 
-        <!-- Delayed Shipments -->
-        <div class="glass-panel p-5 rounded-2xl shadow-xl flex items-center justify-between">
+        <!-- Delayed Shipments (Rose Warning Card) -->
+        <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-rose-200 flex items-center justify-between">
             <div>
-                <span class="text-xs text-rose-400 font-semibold uppercase tracking-wider block">Keterlambatan</span>
-                <span class="text-3xl font-black text-rose-400 font-mono mt-1 block">{{ $delayedShipments }}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600 block">Keterlambatan</span>
+                <span class="text-3xl font-black font-serif-title text-rose-600 mt-1 block">{{ $delayedShipments }}</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl border border-rose-500/20">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-clock-rotate-left"></i>
             </div>
         </div>
 
-        <!-- Open Exceptions -->
-        <div class="glass-panel p-5 rounded-2xl shadow-xl flex items-center justify-between">
+        <!-- Open Exceptions (Amber Alert Card) -->
+        <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-amber-200 flex items-center justify-between">
             <div>
-                <span class="text-xs text-amber-400 font-semibold uppercase tracking-wider block">Kendala Aktif</span>
-                <span class="text-3xl font-black text-amber-400 font-mono mt-1 block">{{ $openExceptions }}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600 block">Kendala Aktif</span>
+                <span class="text-3xl font-black font-serif-title text-amber-600 mt-1 block">{{ $openExceptions }}</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl border border-amber-500/20">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
         </div>
 
-        <!-- Delivered Shipments -->
-        <div class="glass-panel p-5 rounded-2xl shadow-xl flex items-center justify-between">
+        <!-- Delivered Shipments (Emerald Card) -->
+        <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-emerald-200 flex items-center justify-between">
             <div>
-                <span class="text-xs text-emerald-400 font-semibold uppercase tracking-wider block">Terkirim Sukses</span>
-                <span class="text-3xl font-black text-emerald-400 font-mono mt-1 block">{{ $deliveredShipments }}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">Terkirim Sukses</span>
+                <span class="text-3xl font-black font-serif-title text-emerald-600 mt-1 block">{{ $deliveredShipments }}</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl border border-emerald-500/20">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
         </div>
+
     </div>
 
     <!-- Chart.js Visualizations Row -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Chart 1: Status Lifecycle Breakdown (Col 5) -->
-        <div class="lg:col-span-5 glass-panel p-6 rounded-2xl shadow-xl">
-            <h3 class="text-sm font-bold text-white mb-1 flex items-center gap-2">
-                <i class="fa-solid fa-chart-pie text-blue-400"></i> Distribusi Status Pengiriman
+        <div class="lg:col-span-5 bg-white p-7 rounded-3xl border border-[#0B1957]/10 shadow-xl">
+            <h3 class="text-base font-bold text-[#0B1957] mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-[#4379F2]"></i> Distribusi Status Pengiriman
             </h3>
-            <p class="text-xs text-slate-400 mb-6">Metrik status kargo aktif berdasarkan database</p>
+            <p class="text-xs text-[#0B1957]/60 mb-6 font-medium">Metrik status kargo aktif berdasarkan database</p>
             <div class="relative h-64 flex items-center justify-center">
                 <canvas id="statusChart"></canvas>
             </div>
         </div>
 
         <!-- Chart 2: Shipments by Carrier (Col 7) -->
-        <div class="lg:col-span-7 glass-panel p-6 rounded-2xl shadow-xl">
-            <h3 class="text-sm font-bold text-white mb-1 flex items-center gap-2">
-                <i class="fa-solid fa-chart-column text-cyan-400"></i> Kargo per Mitra Ekspedisi (Carrier)
+        <div class="lg:col-span-7 bg-white p-7 rounded-3xl border border-[#0B1957]/10 shadow-xl">
+            <h3 class="text-base font-bold text-[#0B1957] mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-[#0B1957]"></i> Kargo per Mitra Ekspedisi (Carrier)
             </h3>
-            <p class="text-xs text-slate-400 mb-6">Alokasi armada Maersk, DHL, Samudera Indonesia</p>
+            <p class="text-xs text-[#0B1957]/60 mb-6 font-medium">Alokasi armada Maersk, DHL, Samudera Indonesia</p>
             <div class="relative h-64">
                 <canvas id="carrierChart"></canvas>
             </div>
@@ -90,15 +92,15 @@
     </div>
 
     <!-- Recent Shipments Table -->
-    <div class="glass-panel p-6 rounded-2xl shadow-xl">
-        <div class="flex items-center justify-between mb-4">
+    <div class="bg-white p-7 rounded-3xl border border-[#0B1957]/10 shadow-xl">
+        <div class="flex items-center justify-between mb-5">
             <div>
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-table-list text-blue-400"></i> Pengiriman Terbaru
+                <h3 class="text-base font-bold text-[#0B1957] flex items-center gap-2">
+                    <i class="fa-solid fa-table-list text-[#0B1957]"></i> Pengiriman Terbaru
                 </h3>
-                <p class="text-xs text-slate-400">Daftar muatan kargo terkini di platform</p>
+                <p class="text-xs text-[#0B1957]/60 font-medium">Daftar muatan kargo terkini di platform</p>
             </div>
-            <a href="{{ route('dashboard.shipments') }}" class="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1.5">
+            <a href="{{ route('dashboard.shipments') }}" class="px-4 py-2 rounded-full bg-[#D1E8FF] text-[#0B1957] hover:bg-[#9ECCFA] transition font-bold text-xs flex items-center gap-1.5">
                 <span>Lihat Semua</span>
                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </a>
@@ -107,7 +109,7 @@
         <div class="overflow-x-auto custom-scrollbar">
             <table class="w-full text-left text-xs">
                 <thead>
-                    <tr class="border-b border-white/10 text-slate-400 font-semibold">
+                    <tr class="border-b border-[#0B1957]/10 text-[#0B1957]/60 font-bold uppercase tracking-wider">
                         <th class="py-3 px-4">No. Resi</th>
                         <th class="py-3 px-4">Rute (Origin &rarr; Dest)</th>
                         <th class="py-3 px-4">Carrier</th>
@@ -116,45 +118,45 @@
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-white/5">
+                <tbody class="divide-y divide-[#0B1957]/5 font-medium">
                     @forelse($recentShipments as $s)
-                        <tr class="hover:bg-white/[0.02] transition">
-                            <td class="py-3.5 px-4 font-mono font-bold text-white">
+                        <tr class="hover:bg-[#F8F3EA]/70 transition">
+                            <td class="py-3.5 px-4 font-mono font-bold text-[#0B1957]">
                                 {{ $s->tracking_number }}
                             </td>
-                            <td class="py-3.5 px-4 text-slate-300">
+                            <td class="py-3.5 px-4 text-[#0B1957]">
                                 {{ $s->originLocation->name ?? $s->sender_name }} 
-                                <span class="text-slate-400 font-mono">&rarr;</span> 
+                                <span class="text-[#0B1957]/40 font-mono">&rarr;</span> 
                                 {{ $s->destinationLocation->name ?? $s->recipient_name }}
                             </td>
-                            <td class="py-3.5 px-4 text-slate-400">
+                            <td class="py-3.5 px-4 text-[#0B1957]/70">
                                 {{ $s->carrier->name ?? 'N/A' }}
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border {{ $s->status === 'delivered' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : ($s->status === 'exception' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' : 'bg-blue-500/20 text-blue-300 border-blue-500/30') }}">
+                                <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $s->status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : ($s->status === 'exception' ? 'bg-rose-100 text-rose-800' : 'bg-[#D1E8FF] text-[#0B1957]') }}">
                                     {{ str_replace('_', ' ', $s->status) }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-4">
                                 @if($s->is_delayed)
-                                    <span class="text-rose-400 font-bold text-[11px] flex items-center gap-1">
+                                    <span class="text-rose-600 font-bold text-[11px] flex items-center gap-1 font-mono">
                                         <i class="fa-solid fa-clock-rotate-left"></i> Delay {{ $s->delay_hours }}h ({{ $s->delay_severity }})
                                     </span>
                                 @else
-                                    <span class="text-emerald-400 font-semibold text-[11px] flex items-center gap-1">
+                                    <span class="text-emerald-600 font-bold text-[11px] flex items-center gap-1">
                                         <i class="fa-solid fa-check"></i> On-Time
                                     </span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-right">
-                                <a href="{{ route('dashboard.shipments.show', $s->id) }}" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-blue-600 text-slate-300 hover:text-white transition font-medium text-[11px]">
+                                <a href="{{ route('dashboard.shipments.show', $s->id) }}" class="px-3.5 py-1.5 rounded-full bg-[#0B1957] text-white hover:bg-[#162770] transition font-bold text-[11px]">
                                     Detail
                                 </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-6 text-slate-400">Belum ada pengiriman.</td>
+                            <td colspan="6" class="text-center py-8 text-[#0B1957]/50 font-medium">Belum ada pengiriman.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -173,19 +175,19 @@
         new Chart(ctxStatus, {
             type: 'doughnut',
             data: {
-                labels: @json(array_map(function($s){ return strtoupper(str_replace('_', ' ', $s)); }, $statuses)),
+                labels: @json($statusLabels),
                 datasets: [{
                     data: @json($statusCounts),
                     backgroundColor: [
-                        '#64748b', // created
-                        '#6366f1', // picked_up
-                        '#3b82f6', // in_transit
-                        '#a855f7', // out_for_delivery
-                        '#ef4444', // exception
+                        '#D1E8FF', // created
+                        '#9ECCFA', // picked_up
+                        '#0B1957', // in_transit
+                        '#4379F2', // out_for_delivery
+                        '#f43f5e', // exception
                         '#10b981', // delivered
-                        '#f43f5e'  // cancelled
+                        '#94a3b8'  // cancelled
                     ],
-                    borderColor: '#0f172a',
+                    borderColor: '#ffffff',
                     borderWidth: 2
                 }]
             },
@@ -195,13 +197,13 @@
                 plugins: {
                     legend: {
                         position: 'bottom',
-                        labels: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 10 }, boxWidth: 12 }
+                        labels: { color: '#0B1957', font: { family: 'Plus Jakarta Sans', size: 10 }, boxWidth: 12 }
                     }
                 }
             }
         });
 
-        // 2. Bar Chart: Carrier Allocation
+        // 2. Bar Chart: Carrier Allocation (Styled with #0B1957 & #9ECCFA)
         const ctxCarrier = document.getElementById('carrierChart').getContext('2d');
         new Chart(ctxCarrier, {
             type: 'bar',
@@ -210,9 +212,8 @@
                 datasets: [{
                     label: 'Jumlah Kargo Aktif',
                     data: @json($carriers->pluck('shipments_count')),
-                    backgroundColor: 'rgba(6, 182, 212, 0.7)',
-                    borderColor: '#06b6d4',
-                    borderWidth: 1.5,
+                    backgroundColor: '#0B1957',
+                    hoverBackgroundColor: '#9ECCFA',
                     borderRadius: 8
                 }]
             },
@@ -220,8 +221,8 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                    x: { ticks: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 10 } }, grid: { display: false } },
-                    y: { ticks: { color: '#94a3b8', stepSize: 1, font: { family: 'Plus Jakarta Sans', size: 10 } }, grid: { color: 'rgba(255, 255, 255, 0.05)' } }
+                    x: { ticks: { color: '#0B1957', font: { family: 'Plus Jakarta Sans', size: 10 } }, grid: { display: false } },
+                    y: { ticks: { color: '#0B1957', stepSize: 1, font: { family: 'Plus Jakarta Sans', size: 10 } }, grid: { color: 'rgba(11, 25, 87, 0.06)' } }
                 },
                 plugins: {
                     legend: { display: false }
@@ -231,4 +232,3 @@
     });
 </script>
 @endsection
-

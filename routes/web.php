@@ -39,6 +39,16 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
     Route::post('/shipments/{id}/exceptions', [DashboardWebController::class, 'reportException'])->name('dashboard.shipments.exceptions');
     Route::post('/exceptions/{id}/resolve', [DashboardWebController::class, 'resolveException'])->name('dashboard.exceptions.resolve');
 
+    // Live Map Fleet View
+    Route::get('/live-map', [DashboardWebController::class, 'liveMap'])->name('dashboard.livemap');
+
+    // Master Data & Audit Logs (Admin / Staff)
+    Route::get('/carriers', [DashboardWebController::class, 'carriers'])->name('dashboard.carriers');
+    Route::post('/carriers', [DashboardWebController::class, 'storeCarrier'])->name('dashboard.carriers.store');
+    Route::get('/locations', [DashboardWebController::class, 'locations'])->name('dashboard.locations');
+    Route::post('/locations', [DashboardWebController::class, 'storeLocation'])->name('dashboard.locations.store');
+    Route::get('/audit-logs', [DashboardWebController::class, 'auditLogs'])->name('dashboard.auditlogs');
+
     // Notifications
     Route::get('/notifications', [DashboardWebController::class, 'notifications'])->name('dashboard.notifications');
     Route::post('/notifications/{id}/read', [DashboardWebController::class, 'markNotificationRead'])->name('dashboard.notifications.read');

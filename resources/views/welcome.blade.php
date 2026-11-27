@@ -7,6 +7,21 @@
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#F8F3EA',
+                        navy: '#0B1957',
+                        sky: '#9ECCFA',
+                        baby: '#D1E8FF',
+                    }
+                }
+            }
+        }
+    </script>
+
     <!-- FontAwesome 6 Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Leaflet.js -->
@@ -14,427 +29,666 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8F3EA;
+            color: #0B1957;
+            scroll-behavior: smooth;
         }
-        .glass-panel-hover:hover {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(255, 255, 255, 0.15);
+
+        .font-serif-title {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #F8F3EA; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #9ECCFA; border-radius: 9999px; }
+
+        /* 3D Isometric View & Radar Styling for Leaflet */
+        .map-3d-perspective {
+            perspective: 1200px;
+        }
+        .map-3d-stage {
+            transform: rotateX(12deg) translateZ(0);
+            transform-style: preserve-3d;
+            box-shadow: 0 25px 50px -12px rgba(11, 25, 87, 0.35), 0 0 0 1px rgba(11, 25, 87, 0.1);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .map-3d-stage:hover {
+            transform: rotateX(0deg) translateZ(0);
+            box-shadow: 0 30px 60px -15px rgba(11, 25, 87, 0.45);
+        }
+        .pulse-marker-ring {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #0B1957;
+            position: absolute;
+            top: -9px;
+            left: -9px;
+            animation: pulse3d 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+        @keyframes pulse3d {
+            0% { transform: scale(0.6); opacity: 1; }
+            100% { transform: scale(2.2); opacity: 0; }
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#0B1957] selection:text-white relative overflow-x-hidden">
 
-    <!-- Ambient Glow Background Decoration -->
-    <div class="fixed -top-40 -left-40 w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-[140px] pointer-events-none"></div>
-    <div class="fixed top-1/2 -right-40 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none"></div>
+    <!-- Top Navigation Header -->
+    <header class="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between z-50">
+        <a href="/" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-[#0B1957] text-[#9ECCFA] flex items-center justify-center font-black text-xl shadow-md">
+                <i class="fa-solid fa-ship text-base"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black tracking-tight text-[#0B1957]">Cargo<span class="text-[#4379F2]">Trace</span></span>
+                <span class="hidden md:block text-[11px] text-[#0B1957]/60 font-medium">Global Visibility Platform</span>
+            </div>
+        </a>
 
-    <!-- Header Navigation -->
-    <header class="border-b border-white/10 bg-slate-950/70 backdrop-blur-xl sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25">
-                    <i class="fa-solid fa-truck-fast text-lg"></i>
-                </div>
-                <div>
-                    <span class="text-xl font-extrabold tracking-tight text-white">Cargo<span class="text-blue-500">Trace</span></span>
-                    <span class="block text-[11px] text-slate-400 font-medium">Global Shipment Visibility Platform</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-3 text-xs">
-                @auth
-                    <a href="{{ route('dashboard') }}" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition shadow-lg shadow-blue-600/30 flex items-center gap-2">
-                        <i class="fa-solid fa-gauge"></i>
-                        <span>Dashboard</span>
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition font-medium">
-                        Log In
-                    </a>
-                    <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition shadow-lg shadow-blue-600/30">
-                        Register
-                    </a>
-                @endauth
-            </div>
+        <!-- Center Nav items (Tautan aktif mengarah langsung ke section / dashboard) -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-[#0B1957]/80">
+            <a href="/" class="text-[#0B1957] hover:text-[#4379F2] transition">Tracking</a>
+            <a href="#globalLiveMapSection" class="hover:text-[#4379F2] transition flex items-center gap-1.5 font-bold text-[#0B1957]">
+                <i class="fa-solid fa-earth-asia text-[#4379F2]"></i>
+                <span>Live Map Dunia</span>
+            </a>
+            <a href="#shipmentNetworkSection" class="hover:text-[#4379F2] transition">Shipment Network</a>
+            <a href="/api/shipments" target="_blank" class="hover:text-[#4379F2] transition flex items-center gap-1.5">
+                <span>API Docs</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+        </nav>
+
+        <!-- Right Action Button -->
+        <div class="flex items-center gap-3 text-sm">
+            @auth
+                <a href="{{ route('dashboard') }}" class="px-5 py-2.5 rounded-full bg-[#0B1957] text-white font-bold transition hover:bg-[#0B1957]/90 shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-gauge text-xs"></i>
+                    <span>Dashboard</span>
+                </a>
+            @else
+                <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-full border border-[#0B1957] text-[#0B1957] font-bold hover:bg-[#0B1957] hover:text-white transition">
+                    Log In
+                </a>
+                <a href="{{ route('register') }}" class="hidden sm:inline-block px-5 py-2.5 rounded-full bg-[#0B1957] text-white font-bold transition hover:bg-[#0B1957]/90 shadow-md">
+                    Register
+                </a>
+            @endauth
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-6 py-10 w-full flex-1">
+    <main class="w-full max-w-7xl mx-auto px-6 py-4 flex-1 space-y-16">
         
-        <!-- Hero Section -->
-        <div class="text-center mb-12">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-4 shadow-inner">
-                <i class="fa-solid fa-satellite-dish animate-pulse"></i> Real-time Global Cargo Tracking
-            </span>
-            <h1 class="text-4xl md:text-6xl font-extrabold text-white tracking-tight leading-tight max-w-3xl mx-auto mb-4">
-                Global Shipment Visibility & Tracking Platform
-            </h1>
-            <p class="text-slate-400 text-sm md:text-base max-w-2xl mx-auto">
-                Pantau pergerakan kargo maritim, darat, dan udara dengan presisi GPS, estimasi ETA deterministik, serta deteksi keterlambatan berbasis aturan bisnis.
-            </p>
-
-            <!-- Search Form -->
-            <form action="{{ route('tracking.home') }}" method="GET" class="mt-8 max-w-2xl mx-auto">
-                <div class="relative flex items-center glass-panel rounded-2xl p-2.5 shadow-2xl focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 ml-3 mr-2 text-lg"></i>
-                    <input 
-                        type="text" 
-                        name="tracking_number" 
-                        value="{{ $trackingNumber ?? '' }}"
-                        placeholder="Masukkan nomor resi kargo (contoh: CT-20261107-JKTSBY001)" 
-                        class="w-full bg-transparent border-0 text-white placeholder-slate-400 focus:outline-none text-sm md:text-base px-2 py-1"
-                        required
-                    />
-                    <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition shadow-lg shadow-blue-600/30 flex items-center gap-2 whitespace-nowrap text-sm">
-                        <span>Lacak Kargo</span>
-                        <i class="fa-solid fa-arrow-right text-xs"></i>
-                    </button>
+        <!-- SECTION 1: HERO SECTION -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-2 pb-6 relative">
+            
+            <!-- Left Column: Typography, Tag, Search Form & Live Counter -->
+            <div class="lg:col-span-7 space-y-6 z-10">
+                
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D1E8FF] text-[#0B1957] text-xs font-bold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-[#0B1957] animate-pulse"></span>
+                    <span>Maritime, Air & Terrestrial Logistics &bull; UAS 2026</span>
                 </div>
-                <!-- Quick Demo Tags -->
-                <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-400">
-                    <span>Coba Resi Demo:</span>
-                    <a href="/?tracking_number=CT-20261107-JKTSBY001" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-400 font-mono border border-white/10 transition">
-                        CT-20261107-JKTSBY001 (On-Time)
-                    </a>
-                    <a href="/?tracking_number=CT-20261108-SGSUB999" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-rose-400 font-mono border border-white/10 transition">
-                        CT-20261108-SGSUB999 (Delayed & Exception)
-                    </a>
-                    <a href="/?tracking_number=CT-20261101-JKTSUB888" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-emerald-400 font-mono border border-white/10 transition">
-                        CT-20261101-JKTSUB888 (Delivered)
-                    </a>
-                </div>
-            </form>
-        </div>
 
-        @if($searched)
-            @if($shipment)
-                <!-- 12-Column Responsive Bento Grid Layout -->
-                <div class="grid grid-cols-12 gap-6 items-start">
-                    
-                    <!-- BENTO CARD 1: Interactive Leaflet.js Map (Col 8) -->
-                    <div class="col-span-12 lg:col-span-8 glass-panel rounded-2xl overflow-hidden shadow-2xl flex flex-col">
-                        <div class="p-5 border-b border-white/10 flex items-center justify-between bg-white/[0.01]">
-                            <div class="flex items-center gap-2.5">
-                                <i class="fa-solid fa-map-location-dot text-blue-400 text-lg"></i>
-                                <span class="font-bold text-white text-base">Live Route & Checkpoints Map</span>
-                            </div>
-                            <span class="text-xs text-slate-400 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                OpenStreetMap &bull; Leaflet.js
-                            </span>
-                        </div>
-                        <div id="shipmentMap" class="w-full h-[400px] z-10"></div>
-                        <div class="p-4 bg-slate-900/40 border-t border-white/10 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-4">
-                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Origin</span>
-                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-400"></span> Checkpoints</span>
-                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Destination</span>
-                            </div>
-                            <span>Peta rute garis terhubung linier Origin &rarr; Checkpoints &rarr; Destination</span>
+                <h1 class="text-4xl sm:text-6xl lg:text-[68px] font-black leading-[1.08] tracking-tight text-[#0B1957]">
+                    End-to-End <br>
+                    <span class="font-serif-title italic font-normal text-[#4379F2]">Shipment</span><br>
+                    Visibility.
+                </h1>
+
+                <p class="text-base sm:text-lg text-[#0B1957]/70 font-medium max-w-xl leading-relaxed">
+                    Pantau posisi kargo maritim dan darat pada <strong>Peta Dunia Live</strong> dengan data cuaca Open-Meteo API dan deteksi keterlambatan deterministik.
+                </p>
+
+                <!-- Search Input Bar -->
+                <form action="{{ route('tracking.home') }}" method="GET" class="pt-2 max-w-xl">
+                    <div class="relative flex items-center bg-white rounded-full p-2 border-2 border-[#0B1957] shadow-xl shadow-[#0B1957]/5">
+                        <i class="fa-solid fa-magnifying-glass text-[#0B1957]/40 ml-4 mr-2 text-lg"></i>
+                        <input 
+                            type="text" 
+                            name="tracking_number" 
+                            value="{{ $trackingNumber ?? '' }}"
+                            placeholder="Masukkan nomor resi kargo..." 
+                            class="w-full bg-transparent border-0 text-[#0B1957] font-semibold placeholder-[#0B1957]/40 focus:outline-none text-sm sm:text-base px-2 py-1"
+                            required
+                        />
+                        <button type="submit" class="bg-[#0B1957] hover:bg-[#162770] text-white font-bold px-7 py-3 rounded-full transition shadow-md whitespace-nowrap text-sm flex items-center gap-2">
+                            <span>Lacak</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Quick Demo Resi Pills -->
+                    <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#0B1957]/70 font-medium">
+                        <span class="font-bold text-[#0B1957]">Coba Resi Demo:</span>
+                        <a href="/?tracking_number=CT-20261107-JKTSBY001" class="px-3 py-1 rounded-full bg-[#D1E8FF] hover:bg-[#9ECCFA] text-[#0B1957] font-bold transition">
+                            CT-20261107-JKTSBY001 (On-Time)
+                        </a>
+                        <a href="/?tracking_number=CT-20261108-SGSUB999" class="px-3 py-1 rounded-full bg-[#0B1957] text-[#D1E8FF] hover:text-white font-bold transition">
+                            CT-20261108-SGSUB999 (Weather Delay)
+                        </a>
+                        <a href="/?tracking_number=CT-20261101-JKTSUB888" class="px-3 py-1 rounded-full bg-white border border-[#0B1957]/20 text-[#0B1957] font-bold hover:bg-[#F8F3EA] transition">
+                            CT-20261101-JKTSUB888 (Delivered)
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Live Metrics Counter -->
+                <div class="pt-6 border-t border-[#0B1957]/10 flex items-center gap-8">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#0B1957]/50 block">Operational ETA</span>
+                        <span class="text-3xl sm:text-4xl font-serif-title font-bold text-[#0B1957]">99.8%</span>
+                        <span class="text-[11px] text-[#0B1957]/70 block font-medium">On-Time Reliability</span>
+                    </div>
+                    <div class="h-10 w-[1px] bg-[#0B1957]/15"></div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#0B1957]/50 block">Active Ports</span>
+                        <span class="text-3xl sm:text-4xl font-serif-title font-bold text-[#0B1957]">24/7</span>
+                        <span class="text-[11px] text-[#0B1957]/70 block font-medium">Live Telemetry</span>
+                    </div>
+                    <div class="h-10 w-[1px] bg-[#0B1957]/15"></div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#0B1957]/50 block">Delay Threshold</span>
+                        <span class="text-3xl sm:text-4xl font-serif-title font-bold text-[#0B1957]">12h</span>
+                        <span class="text-[11px] text-[#0B1957]/70 block font-medium">Deterministic Rule</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Pill-Shaped Visual Composition -->
+            <div class="lg:col-span-5 relative flex justify-center items-center min-h-[440px]">
+                
+                <div class="absolute -top-4 left-10 text-[#0B1957] opacity-80">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/>
+                    </svg>
+                </div>
+                <div class="absolute bottom-6 left-6 text-[#9ECCFA]">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/>
+                    </svg>
+                </div>
+
+                <div class="relative w-full h-[460px] flex items-center justify-center">
+                    <div class="w-56 h-[380px] bg-[#9ECCFA] rounded-[110px] overflow-hidden shadow-2xl border-4 border-[#F8F3EA] relative z-20 flex flex-col items-center justify-end">
+                        <img 
+                            src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=800&auto=format&fit=crop" 
+                            alt="Container Vessel" 
+                            class="w-full h-full object-cover"
+                        />
+                        <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur rounded-2xl p-3 text-center shadow-lg">
+                            <span class="text-[10px] uppercase font-bold text-[#0B1957]/60 block tracking-wider">Maritime Corridor</span>
+                            <span class="text-xs font-black text-[#0B1957]">Java Sea Logistics</span>
                         </div>
                     </div>
 
-                    <!-- BENTO CARD 2: Current Status, ETA Comparison, Delay Severity & Realtime Weather (Col 4) -->
-                    <div class="col-span-12 lg:col-span-4 space-y-6">
-                        <!-- Status & ETA Box -->
-                        <div class="glass-panel p-6 rounded-2xl shadow-2xl relative overflow-hidden">
-                            <div class="flex items-center justify-between mb-4">
-                                <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Status Kargo</span>
-                                @php
-                                    $statusColors = [
-                                        'created' => 'bg-slate-700 text-slate-300 border-slate-600',
-                                        'picked_up' => 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
-                                        'in_transit' => 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-                                        'out_for_delivery' => 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-                                        'exception' => 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-                                        'delivered' => 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-                                    ];
-                                    $badge = $statusColors[$shipment->status] ?? 'bg-slate-700 text-slate-300 border-slate-600';
-                                @endphp
-                                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border {{ $badge }}">
-                                    {{ str_replace('_', ' ', $shipment->status) }}
-                                </span>
+                    <div class="w-44 h-[260px] bg-[#0B1957] rounded-[90px] overflow-hidden shadow-xl border-4 border-[#F8F3EA] absolute -top-2 right-2 z-10">
+                        <img 
+                            src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=600&auto=format&fit=crop" 
+                            alt="Logistics Warehouse" 
+                            class="w-full h-full object-cover opacity-90"
+                        />
+                        <div class="absolute bottom-3 left-3 text-white">
+                            <span class="text-[9px] uppercase font-bold text-[#9ECCFA] block">Air Cargo</span>
+                            <span class="text-xs font-bold">Express Air Hub</span>
+                        </div>
+                    </div>
+
+                    <div class="w-44 h-[250px] bg-[#D1E8FF] rounded-[90px] overflow-hidden shadow-xl border-4 border-[#F8F3EA] absolute -bottom-4 right-4 z-30">
+                        <img 
+                            src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?q=80&w=600&auto=format&fit=crop" 
+                            alt="Port Crane" 
+                            class="w-full h-full object-cover"
+                        />
+                        <div class="absolute bottom-3 left-3 right-3 bg-[#0B1957] text-white rounded-xl py-1.5 px-2.5 text-center shadow">
+                            <span class="text-[10px] font-bold text-[#D1E8FF]">Tanjung Priok Hub</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SECTION 2: DEDICATED GLOBAL LIVE MAP DUNIA (Always Visible & Interactive) -->
+        <div id="globalLiveMapSection" class="pt-8">
+            <div class="bg-white rounded-[32px] p-8 border-2 border-[#0B1957] shadow-2xl space-y-6">
+                
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#0B1957]/10 pb-5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0B1957]/60">Live Telemetry & Geospatial Tracking</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-[#0B1957] mt-1">
+                            Peta Dunia Live Pergerakan Kargo
+                        </h2>
+                        <p class="text-xs text-[#0B1957]/70 font-medium mt-1">
+                            Visualisasi seluruh jalur maritim dan darat kargo aktif antar pelabuhan internasional & domestik.
+                        </p>
+                    </div>
+
+                    <!-- Legend & Controls -->
+                    <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+                        <div class="px-3.5 py-1.5 rounded-2xl bg-[#0B1957] text-white flex items-center gap-2 shadow-sm">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#9ECCFA]"></span>
+                            <span>On-Time</span>
+                        </div>
+                        <div class="px-3.5 py-1.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span>
+                            <span>Delayed</span>
+                        </div>
+
+                        <!-- Mode Switcher: Satelit vs Default OSM -->
+                        <div class="inline-flex rounded-2xl border-2 border-[#0B1957] p-0.5 bg-[#F8F3EA] shadow-sm">
+                            <button id="btnSatellite" onclick="switchMapLayer('satellite')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow">
+                                <i class="fa-solid fa-satellite text-[11px] text-[#9ECCFA]"></i>
+                                <span>Satelit 3D</span>
+                            </button>
+                            <button id="btnDefault" onclick="switchMapLayer('default')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]">
+                                <i class="fa-solid fa-map text-[11px]"></i>
+                                <span>Default OSM</span>
+                            </button>
+                        </div>
+
+                        <!-- 3D Perspective Tilt Switcher -->
+                        <button id="toggle3dBtn" onclick="toggleMap3DMode()" class="px-3.5 py-1.5 rounded-2xl bg-[#0B1957] text-[#D1E8FF] hover:bg-[#162770] hover:text-white transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-cube text-xs text-[#9ECCFA]"></i>
+                            <span id="label3d">Tilt 3D: ON</span>
+                        </button>
+
+                        <button onclick="resetGlobalMapView()" class="px-3.5 py-1.5 rounded-2xl bg-[#F8F3EA] border border-[#0B1957]/20 text-[#0B1957] hover:bg-[#D1E8FF] transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrows-rotate text-xs"></i>
+                            <span>Reset Zoom</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Global World Map Container (Height 520px with 3D Stage) -->
+                <div class="map-3d-perspective rounded-3xl p-1">
+                    <div id="globalWorldMapStage" class="map-3d-stage rounded-3xl overflow-hidden border-2 border-[#0B1957]/20 relative">
+                        <div id="globalWorldMap" class="w-full h-[520px] z-10"></div>
+                        <div id="layerIndicatorBadge" class="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-[#0B1957]/20 text-[11px] font-bold text-[#0B1957] shadow flex items-center gap-2">
+                            <i id="layerIndicatorIcon" class="fa-solid fa-satellite text-[#0B1957]"></i>
+                            <span id="layerIndicatorText">Layer: Citra Satelit & Relief Laut &bull; Leaflet.js</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map Info & Quick Active Cargo Links -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    @foreach($globalMapRoutes as $gr)
+                        <div class="p-4 rounded-2xl bg-[#F8F3EA] border border-[#0B1957]/10 flex items-center justify-between text-xs">
+                            <div>
+                                <span class="font-mono font-bold text-[#0B1957] block">{{ $gr['tracking_number'] }}</span>
+                                <span class="text-[11px] text-[#0B1957]/70">{{ $gr['origin'] }} &rarr; {{ $gr['destination'] }}</span>
+                            </div>
+                            <a href="/?tracking_number={{ $gr['tracking_number'] }}" class="px-3 py-1.5 rounded-full bg-[#0B1957] text-white font-bold hover:bg-[#162770] transition text-[11px]">
+                                Lacak Ini
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SECTION 3: SPECIFIC TRACKING RESULT (If searched) -->
+        @if($searched)
+            <div id="trackingResultSection" class="pt-4 pb-12">
+                @if($shipment)
+                    <div class="space-y-6">
+                        
+                        <div class="bg-white rounded-3xl p-6 border-2 border-[#0B1957] shadow-xl flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <span class="text-xs uppercase font-bold tracking-wider text-[#0B1957]/60 block">Hasil Pelacakan Nomor Resi</span>
+                                <div class="flex items-center gap-3 mt-1">
+                                    <h2 class="text-2xl sm:text-3xl font-black text-[#0B1957] font-mono">{{ $shipment->tracking_number }}</h2>
+                                    <span class="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-600 text-white' : ($shipment->status === 'exception' ? 'bg-rose-500 text-white' : 'bg-[#0B1957] text-[#D1E8FF]') }}">
+                                        {{ str_replace('_', ' ', $shipment->status) }}
+                                    </span>
+                                </div>
                             </div>
 
-                            <p class="text-xl font-black text-white font-mono tracking-tight mb-2">{{ $shipment->tracking_number }}</p>
-                            <p class="text-xs text-slate-400 mb-6">
-                                Carrier: <span class="text-slate-200 font-semibold">{{ $shipment->carrier->name ?? 'CargoTrace Express' }}</span> &bull; 
-                                Layanan: <span class="text-slate-200 font-semibold uppercase">{{ $shipment->service_type }}</span>
-                            </p>
-
-                            <!-- ETA Comparison -->
-                            <div class="space-y-3 p-4 rounded-xl bg-slate-900/60 border border-white/5 text-xs">
-                                <div class="flex justify-between items-center">
-                                    <span class="text-slate-400">Expected Arrival:</span>
-                                    <span class="font-semibold text-slate-200 font-mono">
-                                        {{ $shipment->expected_arrival_at ? $shipment->expected_arrival_at->isoFormat('D MMM Y, HH:mm') : 'N/A' }}
-                                    </span>
+                            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
+                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Carrier</span>
+                                    <span class="font-bold text-[#0B1957] text-sm">{{ $shipment->carrier->name ?? 'CargoTrace' }}</span>
                                 </div>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-slate-400">Estimated Delivery (ETA):</span>
-                                    <span class="font-semibold text-blue-400 font-mono">
-                                        {{ $shipment->estimated_delivery_at ? $shipment->estimated_delivery_at->isoFormat('D MMM Y, HH:mm') : 'N/A' }}
-                                    </span>
+                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
+                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Layanan</span>
+                                    <span class="font-bold text-[#0B1957] text-sm uppercase">{{ $shipment->service_type }}</span>
                                 </div>
-                                <div class="border-t border-white/5 pt-2 flex justify-between items-center">
-                                    <span class="text-slate-400">Delay Evaluation:</span>
+                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
+                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Kondisi ETA</span>
                                     @if($shipment->is_delayed)
-                                        <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                                            DELAY {{ $shipment->delay_hours }}h ({{ $shipment->delay_severity }})
-                                        </span>
+                                        <span class="font-bold text-rose-600 text-sm">DELAY {{ $shipment->delay_hours }}h ({{ $shipment->delay_severity }})</span>
                                     @else
-                                        <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                            ON TIME
-                                        </span>
+                                        <span class="font-bold text-emerald-600 text-sm">ON-TIME</span>
                                     @endif
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Real-time Weather Widget (Open-Meteo) -->
-                        <div class="glass-panel p-6 rounded-2xl shadow-2xl">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold flex items-center gap-1.5">
-                                    <i class="fa-solid fa-cloud-sun text-cyan-400"></i> Weather at Cargo Position
-                                </span>
-                                <span class="text-[10px] px-2 py-0.5 rounded-full {{ $weatherData['status'] === 'online' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-400' }}">
-                                    {{ $weatherData['status'] === 'online' ? 'Live Open-Meteo' : 'Offline Mode' }}
-                                </span>
+                        <!-- 12-Col Responsive Grid for Results -->
+                        <div class="grid grid-cols-12 gap-6 items-start">
+                            
+                            <!-- Single Shipment Map (Col 8) -->
+                            <div class="col-span-12 lg:col-span-8 bg-white rounded-3xl overflow-hidden border border-[#0B1957]/10 shadow-xl flex flex-col">
+                                <div class="p-5 border-b border-[#0B1957]/10 flex items-center justify-between bg-[#D1E8FF]/20">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-map-location-dot text-[#0B1957] text-lg"></i>
+                                        <span class="font-bold text-[#0B1957] text-base">Rute Khusus Resi {{ $shipment->tracking_number }}</span>
+                                    </div>
+                                    <span class="text-xs text-[#0B1957]/60 font-medium">OpenStreetMap &bull; Leaflet.js</span>
+                                </div>
+                                <div id="shipmentMap" class="w-full h-[380px] z-10"></div>
                             </div>
 
-                            <div class="flex items-center justify-between pt-2">
-                                <div>
+                            <!-- Weather Card (Col 4) -->
+                            <div class="col-span-12 lg:col-span-4 bg-white p-6 rounded-3xl border border-[#0B1957]/10 shadow-xl space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-[#0B1957]/60 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-cloud-sun text-[#4379F2]"></i> Cuaca di Lokasi Kargo
+                                    </span>
+                                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold {{ $weatherData['status'] === 'online' ? 'bg-[#D1E8FF] text-[#0B1957]' : 'bg-slate-200 text-slate-700' }}">
+                                        {{ $weatherData['status'] === 'online' ? 'Open-Meteo' : 'Fallback' }}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-2">
                                     <div class="flex items-center gap-3">
-                                        <i class="fa-solid {{ $weatherData['icon'] }} text-3xl text-cyan-400"></i>
+                                        <div class="w-12 h-12 rounded-2xl bg-[#D1E8FF] flex items-center justify-center text-[#0B1957] text-2xl">
+                                            <i class="fa-solid {{ $weatherData['icon'] }}"></i>
+                                        </div>
                                         <div>
-                                            <span class="text-3xl font-extrabold text-white">{{ $weatherData['temperature'] }}&deg;C</span>
-                                            <p class="text-xs text-slate-300 font-medium">{{ $weatherData['condition'] }}</p>
+                                            <span class="text-3xl font-black text-[#0B1957] font-serif-title">{{ $weatherData['temperature'] }}&deg;C</span>
+                                            <p class="text-xs font-semibold text-[#0B1957]/80">{{ $weatherData['condition'] }}</p>
                                         </div>
                                     </div>
+                                    <div class="text-right text-xs text-[#0B1957]/70 font-medium">
+                                        <p><i class="fa-solid fa-wind mr-1"></i> {{ $weatherData['windspeed'] }} km/h</p>
+                                        <p class="mt-0.5 text-[11px]">Arah: {{ $weatherData['winddirection'] }}&deg;</p>
+                                    </div>
                                 </div>
-                                <div class="text-right text-xs text-slate-400">
-                                    <p><i class="fa-solid fa-wind mr-1"></i> {{ $weatherData['windspeed'] }} km/h</p>
-                                    <p class="mt-1 text-[11px]">Direction: {{ $weatherData['winddirection'] }}&deg;</p>
-                                </div>
-                            </div>
-                            @if($weatherData['is_adverse'])
-                                <div class="mt-3 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] flex items-center gap-2">
-                                    <i class="fa-solid fa-triangle-exclamation"></i>
-                                    <span>Peringatan: Cuaca buruk terdeteksi di koordinat posisi kargo.</span>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
 
-                    <!-- BENTO CARD 3: Chronological Timeline & Exceptions (Col 7) -->
-                    <div class="col-span-12 lg:col-span-7 glass-panel p-6 rounded-2xl shadow-2xl">
-                        <div class="flex items-center justify-between mb-6 border-b border-white/10 pb-4">
-                            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-timeline text-blue-400"></i> Chronological Tracking Timeline
-                            </h3>
-                            <span class="text-xs text-slate-400">{{ count($shipment->trackingEvents) }} Events Recorded</span>
-                        </div>
-
-                        <div class="relative border-l-2 border-slate-700 ml-4 space-y-6">
-                            @forelse($shipment->trackingEvents as $index => $event)
-                                <div class="relative pl-6">
-                                    <!-- Indicator Dot -->
-                                    <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full {{ $event->status === 'exception' ? 'bg-rose-500 ring-4 ring-rose-500/20' : ($index === 0 ? 'bg-blue-500 ring-4 ring-blue-500/20' : 'bg-slate-700') }} border-2 border-slate-950"></div>
-
+                                <!-- Parties -->
+                                <div class="border-t border-[#0B1957]/10 pt-3 space-y-2 text-xs">
                                     <div>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="font-bold text-sm {{ $event->status === 'exception' ? 'text-rose-400' : ($index === 0 ? 'text-blue-400' : 'text-slate-200') }}">
-                                                {{ $event->event_title }}
-                                            </span>
-                                            <span class="text-[11px] text-slate-400 font-mono">
-                                                &bull; {{ $event->occurred_at->isoFormat('D MMM Y, HH:mm') }} WIB
-                                            </span>
-                                        </div>
-                                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                                            {{ $event->description }}
-                                        </p>
-                                        @if($event->latitude && $event->longitude)
-                                            <p class="text-[11px] text-slate-400 mt-1 font-mono">
-                                                <i class="fa-solid fa-crosshairs mr-1"></i> Coord: {{ $event->latitude }}, {{ $event->longitude }}
-                                            </p>
-                                        @endif
+                                        <span class="text-[10px] uppercase font-bold text-[#0B1957]/50 block">Pengirim:</span>
+                                        <span class="font-bold text-[#0B1957]">{{ $shipment->sender_name }} ({{ $shipment->sender_address }})</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] uppercase font-bold text-[#0B1957]/50 block">Penerima:</span>
+                                        <span class="font-bold text-[#0B1957]">{{ $shipment->recipient_name }} ({{ $shipment->recipient_address }})</span>
                                     </div>
                                 </div>
-                            @empty
-                                <p class="text-xs text-slate-400 pl-4">Belum ada event tracking.</p>
-                            @endforelse
-                        </div>
-
-                        <!-- Active Exceptions Section -->
-                        @if($shipment->exceptions->count() > 0)
-                            <div class="mt-8 pt-6 border-t border-white/10">
-                                <h4 class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                    <i class="fa-solid fa-triangle-exclamation"></i> Log Kendala & Exceptions
-                                </h4>
-                                <div class="space-y-3">
-                                    @foreach($shipment->exceptions as $exc)
-                                        <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs">
-                                            <div class="flex items-center justify-between mb-1">
-                                                <span class="font-bold text-rose-300 uppercase">{{ str_replace('_', ' ', $exc->exception_type) }}</span>
-                                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ $exc->status === 'resolved' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30' }}">
-                                                    {{ $exc->status }}
-                                                </span>
-                                            </div>
-                                            <p class="text-slate-300">{{ $exc->reason }}</p>
-                                            @if($exc->resolution_notes)
-                                                <p class="text-[11px] text-emerald-400 mt-1.5"><i class="fa-solid fa-check mr-1"></i> Resolusi: {{ $exc->resolution_notes }}</p>
-                                            @endif
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-
-                    <!-- BENTO CARD 4: Cargo Items & Party Details (Col 5) -->
-                    <div class="col-span-12 lg:col-span-5 space-y-6">
-                        
-                        <!-- Origin & Destination Info -->
-                        <div class="glass-panel p-6 rounded-2xl shadow-2xl">
-                            <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
-                                <i class="fa-solid fa-route text-cyan-400"></i> Route & Parties
-                            </h3>
-
-                            <div class="space-y-4 text-xs">
-                                <div class="p-3.5 rounded-xl bg-slate-900/60 border border-white/5">
-                                    <span class="text-blue-400 font-bold uppercase tracking-wider text-[11px] block mb-1">Pengirim (Origin)</span>
-                                    <p class="font-bold text-white text-sm">{{ $shipment->sender_name }}</p>
-                                    <p class="text-slate-400 mt-0.5">{{ $shipment->sender_address }}</p>
-                                    <p class="text-slate-400 mt-1 font-mono"><i class="fa-solid fa-phone mr-1"></i> {{ $shipment->sender_phone }}</p>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-slate-900/60 border border-white/5">
-                                    <span class="text-emerald-400 font-bold uppercase tracking-wider text-[11px] block mb-1">Penerima (Destination)</span>
-                                    <p class="font-bold text-white text-sm">{{ $shipment->recipient_name }}</p>
-                                    <p class="text-slate-400 mt-0.5">{{ $shipment->recipient_address }}</p>
-                                    <p class="text-slate-400 mt-1 font-mono"><i class="fa-solid fa-phone mr-1"></i> {{ $shipment->recipient_phone }}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Cargo Items List & Volume -->
-                        <div class="glass-panel p-6 rounded-2xl shadow-2xl">
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-boxes-stacked text-blue-400"></i> Cargo Manifest Items
-                                </h3>
-                                <span class="text-xs text-slate-400">{{ count($shipment->items) }} Item(s)</span>
                             </div>
 
-                            <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-                                @foreach($shipment->items as $item)
-                                    <div class="p-3 rounded-xl bg-slate-900/40 border border-white/5 text-xs flex justify-between items-center">
-                                        <div>
-                                            <p class="font-semibold text-slate-200">{{ $item->item_name }}</p>
-                                            <p class="text-[11px] text-slate-400">{{ $item->item_category }} &bull; {{ $item->description }}</p>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="font-mono text-cyan-400 font-bold">{{ $item->quantity }} pcs</span>
-                                            <span class="block text-[11px] text-slate-400 font-mono">{{ $item->weight }} kg</span>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-
-                            <div class="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-3 text-xs text-slate-300">
-                                <div class="p-2.5 rounded-lg bg-slate-900/60">
-                                    <span class="text-slate-400 text-[11px] block">Total Berat:</span>
-                                    <span class="font-bold text-white font-mono">{{ $shipment->total_weight }} kg</span>
-                                </div>
-                                <div class="p-2.5 rounded-lg bg-slate-900/60">
-                                    <span class="text-slate-400 text-[11px] block">Total Volume:</span>
-                                    <span class="font-bold text-cyan-400 font-mono">{{ $shipment->total_volume }} CBM (m&sup3;)</span>
-                                </div>
-                            </div>
                         </div>
 
                     </div>
-
-                </div>
-            @else
-                <!-- Resi Not Found State -->
-                <div class="glass-panel p-10 rounded-2xl text-center max-w-lg mx-auto shadow-2xl border-rose-500/20">
-                    <div class="w-14 h-14 rounded-full bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto mb-4 border border-rose-500/30">
-                        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                @else
+                    <div class="bg-white p-10 rounded-3xl border-2 border-rose-300 shadow-xl max-w-lg mx-auto text-center space-y-3">
+                        <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-[#0B1957]">Resi Tidak Ditemukan</h3>
+                        <p class="text-xs text-[#0B1957]/70 leading-relaxed">
+                            Nomor resi <strong class="font-mono text-rose-600 font-bold">{{ $trackingNumber }}</strong> belum terdaftar.
+                        </p>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2">Nomor Resi Tidak Ditemukan</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed mb-6">
-                        Nomor resi <span class="font-mono text-rose-300 font-bold">{{ $trackingNumber }}</span> belum terdaftar di sistem CargoTrace. Pastikan kode resi yang Anda masukkan benar.
-                    </p>
-                    <a href="/" class="text-xs text-blue-400 hover:text-blue-300 underline font-medium">Kembali ke Beranda</a>
-                </div>
-            @endif
+                @endif
+            </div>
         @endif
+
+        <!-- SECTION 4: NETWORK SUMMARY -->
+        <div id="shipmentNetworkSection" class="pt-8 pb-12">
+            <div class="bg-[#0B1957] text-[#D1E8FF] rounded-[32px] p-8 border-4 border-[#9ECCFA] shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#D1E8FF]/10">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#9ECCFA]">Fleet & Port Connectivity</span>
+                        <h3 class="text-2xl font-black text-white mt-1">Jaringan Logistik Internasional & Domestik</h3>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="/login" class="px-5 py-2.5 rounded-full bg-[#9ECCFA] text-[#0B1957] font-bold text-xs hover:bg-white transition">
+                            Masuk ke Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                        <span class="text-[#9ECCFA] font-bold block mb-1">Port of Tanjung Priok</span>
+                        <p class="text-[11px] text-[#D1E8FF]/70">Hub Jakarta Utara &bull; Gate Maritim Utama</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                        <span class="text-[#9ECCFA] font-bold block mb-1">Port of Tanjung Perak</span>
+                        <p class="text-[11px] text-[#D1E8FF]/70">Surabaya Hub &bull; Gerbang Maritim Indonesia Timur</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                        <span class="text-[#9ECCFA] font-bold block mb-1">PSA Singapore Terminal</span>
+                        <p class="text-[11px] text-[#D1E8FF]/70">Jurong Logistics Park &bull; Global Transshipment Hub</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                        <span class="text-[#9ECCFA] font-bold block mb-1">Surabaya Distribution Center</span>
+                        <p class="text-[11px] text-[#D1E8FF]/70">Rungkut Industrial Area &bull; Land Distribution</p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-white/5 py-6 px-6 text-center text-xs text-slate-400">
-        <p>&copy; 2026 CargoTrace — Global Shipment Visibility & Tracking Platform (UAS Web Programming 2)</p>
+    <footer class="w-full bg-[#0B1957] text-[#D1E8FF] py-8 border-t-4 border-[#9ECCFA]">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-3">
+                <span class="font-black text-white text-base">Cargo<span class="text-[#9ECCFA]">Trace</span></span>
+                <span>&copy; 2026 Academic Portfolio Platform &bull; UAS Web Programming 2</span>
+            </div>
+            <div class="text-[#D1E8FF]/60 flex items-center gap-4">
+                <span>Color Palette: #F8F3EA, #0B1957, #9ECCFA, #D1E8FF</span>
+            </div>
+        </div>
     </footer>
 
-    @if($searched && $shipment && $mapData)
+    <!-- Leaflet World Map Script -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const mapData = @json($mapData);
-            
-            // Initialize Leaflet Map
-            const map = L.map('shipmentMap').setView(
-                [mapData.current_position.latitude, mapData.current_position.longitude], 
-                6
-            );
+        const globalMapRoutes = @json($globalMapRoutes);
+        let worldMap;
+        let worldBounds = [];
+        let is3DActive = true;
+        let currentLayer = 'satellite';
 
-            // OpenStreetMap Tile Layer (with required attribution)
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-                maxZoom: 18,
-            }).addTo(map);
-
-            // Draw Linear Polyline: Origin -> Checkpoints -> Destination
-            if (mapData.polyline && mapData.polyline.length > 1) {
-                const polyline = L.polyline(mapData.polyline, {
-                    color: '#06b6d4',
-                    weight: 3.5,
-                    opacity: 0.8,
-                    dashArray: '6, 8',
-                    lineJoin: 'round'
-                }).addTo(map);
-
-                map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
-            }
-
-            // Add Markers
-            mapData.points.forEach(point => {
-                const marker = L.circleMarker([point.latitude, point.longitude], {
-                    radius: point.type === 'checkpoint' ? 6 : 9,
-                    fillColor: point.color,
-                    color: '#ffffff',
-                    weight: 2,
-                    opacity: 1,
-                    fillOpacity: 0.9
-                }).addTo(map);
-
-                marker.bindPopup(`
-                    <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #0f172a;">
-                        <strong style="display:block; margin-bottom: 2px;">${point.title}</strong>
-                        <span>${point.location || ''}</span>
-                        ${point.time ? `<div style="font-size: 10px; color: #64748b; margin-top: 4px;">${point.time}</div>` : ''}
-                    </div>
-                `);
-            });
+        // Tile Layers
+        const satTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: '&copy; Esri &bull; OpenStreetMap Contributors',
+            maxZoom: 18,
         });
+
+        const labelTile = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; CARTO',
+            maxZoom: 18,
+            subdomains: 'abcd',
+        });
+
+        const osmTile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 18,
+        });
+
+        function switchMapLayer(mode) {
+            currentLayer = mode;
+            const btnSat = document.getElementById('btnSatellite');
+            const btnDef = document.getElementById('btnDefault');
+            const badgeIcon = document.getElementById('layerIndicatorIcon');
+            const badgeText = document.getElementById('layerIndicatorText');
+
+            if (mode === 'satellite') {
+                if (worldMap.hasLayer(osmTile)) worldMap.removeLayer(osmTile);
+                satTile.addTo(worldMap);
+                labelTile.addTo(worldMap);
+
+                btnSat.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow";
+                btnDef.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]";
+                badgeIcon.className = "fa-solid fa-satellite text-[#0B1957]";
+                badgeText.innerText = "Layer: Citra Satelit & Relief Laut • Leaflet.js";
+            } else {
+                if (worldMap.hasLayer(satTile)) worldMap.removeLayer(satTile);
+                if (worldMap.hasLayer(labelTile)) worldMap.removeLayer(labelTile);
+                osmTile.addTo(worldMap);
+
+                btnDef.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow";
+                btnSat.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]";
+                badgeIcon.className = "fa-solid fa-map text-[#0B1957]";
+                badgeText.innerText = "Layer: Standar OpenStreetMap (2D) • Leaflet.js";
+            }
+        }
+
+        function toggleMap3DMode() {
+            const stage = document.getElementById('globalWorldMapStage');
+            const label = document.getElementById('label3d');
+            is3DActive = !is3DActive;
+            if (is3DActive) {
+                stage.classList.add('map-3d-stage');
+                label.innerText = 'Tilt 3D: ON';
+            } else {
+                stage.classList.remove('map-3d-stage');
+                label.innerText = 'Tilt 3D: OFF';
+            }
+            setTimeout(() => { worldMap.invalidateSize(); }, 350);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Initialize Global World Map
+            worldMap = L.map('globalWorldMap', {
+                zoomControl: true,
+                scrollWheelZoom: true
+            }).setView([0.5, 110.0], 4);
+
+            // Default on Satellite
+            satTile.addTo(worldMap);
+            labelTile.addTo(worldMap);
+
+            // Draw all active routes on world map
+            globalMapRoutes.forEach((route) => {
+                const isDelayed = route.is_delayed;
+                const lineColor = isDelayed ? '#f43f5e' : '#38bdf8'; // Vibrant Neon in 3D
+
+                if (route.polyline && route.polyline.length > 1) {
+                    // Glow shadow line for 3D depth effect
+                    L.polyline(route.polyline, {
+                        color: isDelayed ? '#e11d48' : '#0B1957',
+                        weight: isDelayed ? 8 : 7,
+                        opacity: 0.35,
+                    }).addTo(worldMap);
+
+                    const poly = L.polyline(route.polyline, {
+                        color: lineColor,
+                        weight: isDelayed ? 4 : 3.5,
+                        opacity: 0.95,
+                        dashArray: isDelayed ? '6, 6' : null,
+                    }).addTo(worldMap);
+
+                    poly.bindPopup(`
+                        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #0B1957; min-width: 170px;">
+                            <strong style="font-size: 13px;">${route.tracking_number}</strong>
+                            <div style="font-size: 11px; margin-top: 4px;">Carrier: <b>${route.carrier}</b></div>
+                            <div style="font-size: 11px;">Rute: ${route.origin} &rarr; ${route.destination}</div>
+                            ${isDelayed ? `<div style="color: #e11d48; font-weight: bold; margin-top: 4px;">DELAY: ${route.delay_hours} Jam (${route.delay_severity})</div>` : '<div style="color: #059669; font-weight: bold; margin-top: 4px;">Kondisi: ON-TIME</div>'}
+                            <a href="/?tracking_number=${route.tracking_number}" style="display:inline-block; margin-top: 8px; background: #0B1957; color: white; padding: 4px 10px; border-radius: 9999px; text-decoration: none; font-size: 10px; font-weight: bold;">Lacak Kargo Ini</a>
+                        </div>
+                    `);
+
+                    worldBounds.push(poly.getBounds());
+                }
+
+                // Markers with 3D Ring Glow
+                route.points.forEach(point => {
+                    const markerColor = point.type === 'origin' ? '#38bdf8' : (point.type === 'destination' ? '#10b981' : (isDelayed ? '#f43f5e' : '#fcd34d'));
+
+                    const marker = L.circleMarker([point.latitude, point.longitude], {
+                        radius: point.type === 'checkpoint' ? 6 : 9,
+                        fillColor: markerColor,
+                        color: '#ffffff',
+                        weight: 2.5,
+                        opacity: 1,
+                        fillOpacity: 0.95
+                    }).addTo(worldMap);
+
+                    marker.bindPopup(`
+                        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #0B1957;">
+                            <strong>${point.title}</strong><br>
+                            <span>${point.location || ''}</span>
+                        </div>
+                    `);
+                });
+            });
+
+            resetGlobalMapView();
+
+            // 2. Initialize Single Shipment Map if searched
+            @if($searched && $shipment && $mapData)
+                const singleMapData = @json($mapData);
+                const singleMap = L.map('shipmentMap').setView([singleMapData.current_position.latitude, singleMapData.current_position.longitude], 6);
+
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: '&copy; Esri &bull; OpenStreetMap Contributors',
+                    maxZoom: 18,
+                }).addTo(singleMap);
+
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 18,
+                    subdomains: 'abcd',
+                }).addTo(singleMap);
+
+                if (singleMapData.polyline && singleMapData.polyline.length > 1) {
+                    L.polyline(singleMapData.polyline, {
+                        color: '#0B1957',
+                        weight: 7,
+                        opacity: 0.35
+                    }).addTo(singleMap);
+
+                    const singlePoly = L.polyline(singleMapData.polyline, {
+                        color: '#38bdf8',
+                        weight: 4,
+                        opacity: 1,
+                        dashArray: '8, 8'
+                    }).addTo(singleMap);
+                    singleMap.fitBounds(singlePoly.getBounds(), { padding: [40, 40] });
+                }
+
+                singleMapData.points.forEach(p => {
+                    L.circleMarker([p.latitude, p.longitude], {
+                        radius: p.type === 'checkpoint' ? 6 : 9,
+                        fillColor: p.type === 'origin' ? '#38bdf8' : (p.type === 'destination' ? '#10b981' : '#fcd34d'),
+                        color: '#ffffff',
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 1
+                    }).addTo(singleMap).bindPopup(`<strong>${p.title}</strong><br>${p.location || ''}`);
+                });
+            @endif
+        });
+
+        function resetGlobalMapView() {
+            if (worldBounds.length > 0) {
+                let combined = worldBounds[0];
+                for (let i = 1; i < worldBounds.length; i++) {
+                    combined = combined.extend(worldBounds[i]);
+                }
+                worldMap.fitBounds(combined, { padding: [50, 50] });
+            }
+        }
     </script>
-    @endif
 
 </body>
 </html>
