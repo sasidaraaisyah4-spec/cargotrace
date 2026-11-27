@@ -3,10 +3,11 @@ set -e
 
 echo "==> Running Wasmer Deploy / Startup Preparation for CargoTrace..."
 
-# Run migrations with --force to prevent ExitCode 27 / confirmation prompt in production
+# Check and execute migrations safely in production (force & no-interaction)
 if [ -n "$DB_HOST" ] && [ "$DB_HOST" != "127.0.0.1" ]; then
     echo "==> Production Database detected ($DB_HOST). Running migrations with --force..."
     php artisan migrate --force --no-interaction || true
+    echo "==> Running idempotent seeders..."
     php artisan db:seed --force --no-interaction || true
 else
     echo "==> Standalone / SQLite container setup..."
@@ -15,6 +16,10 @@ else
     php artisan migrate --force --no-interaction || true
     php artisan db:seed --force --no-interaction || true
 fi
+
+# In production, ensure storage and bootstrap cache directories are writable
+mkdir -p storage/framework/views storage/framework/sessions storage/framework/cache
+chmod -R 777 storage bootstrap/cache || true
 
 # Clear and optimize configuration for production
 php artisan config:clear || true

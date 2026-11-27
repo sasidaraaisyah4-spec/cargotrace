@@ -234,41 +234,53 @@ class CargoTraceSeeder extends Seeder
         );
 
         // Tracking Events for Shipment 1
-        TrackingEvent::create([
-            'shipment_id' => $shipment1->id,
-            'location_id' => $locJktPort->id,
-            'created_by' => $operator->id,
-            'status' => 'created',
-            'event_title' => 'Shipment Manifest Created',
-            'description' => 'Electronic cargo booking created and documentation verified.',
-            'latitude' => -6.1022000,
-            'longitude' => 106.8825000,
-            'occurred_at' => now()->subHours(24),
-        ]);
+        TrackingEvent::firstOrCreate(
+            [
+                'shipment_id' => $shipment1->id,
+                'status' => 'created',
+                'event_title' => 'Shipment Manifest Created',
+            ],
+            [
+                'location_id' => $locJktPort->id,
+                'created_by' => $operator->id,
+                'description' => 'Electronic cargo booking created and documentation verified.',
+                'latitude' => -6.1022000,
+                'longitude' => 106.8825000,
+                'occurred_at' => now()->subHours(24),
+            ]
+        );
 
-        TrackingEvent::create([
-            'shipment_id' => $shipment1->id,
-            'location_id' => $locJktPort->id,
-            'created_by' => $operator->id,
-            'status' => 'picked_up',
-            'event_title' => 'Container Loaded at Tanjung Priok',
-            'description' => 'Cargo inspected, customs clearance stamped, loaded into vessel SMDR-Nusantara.',
-            'latitude' => -6.1022000,
-            'longitude' => 106.8825000,
-            'occurred_at' => now()->subHours(18),
-        ]);
+        TrackingEvent::firstOrCreate(
+            [
+                'shipment_id' => $shipment1->id,
+                'status' => 'picked_up',
+                'event_title' => 'Container Loaded at Tanjung Priok',
+            ],
+            [
+                'location_id' => $locJktPort->id,
+                'created_by' => $operator->id,
+                'description' => 'Cargo inspected, customs clearance stamped, loaded into vessel SMDR-Nusantara.',
+                'latitude' => -6.1022000,
+                'longitude' => 106.8825000,
+                'occurred_at' => now()->subHours(18),
+            ]
+        );
 
-        TrackingEvent::create([
-            'shipment_id' => $shipment1->id,
-            'location_id' => null,
-            'created_by' => $operator->id,
-            'status' => 'in_transit',
-            'event_title' => 'Vessel Sailing Java Sea Corridor',
-            'description' => 'Vessel en route off Indramayu maritime corridor. ETA Surabaya updated.',
-            'latitude' => -6.1820000,
-            'longitude' => 108.3200000,
-            'occurred_at' => now()->subHours(4),
-        ]);
+        TrackingEvent::firstOrCreate(
+            [
+                'shipment_id' => $shipment1->id,
+                'status' => 'in_transit',
+                'event_title' => 'Vessel Sailing Java Sea Corridor',
+            ],
+            [
+                'location_id' => null,
+                'created_by' => $operator->id,
+                'description' => 'Vessel en route off Indramayu maritime corridor. ETA Surabaya updated.',
+                'latitude' => -6.1820000,
+                'longitude' => 108.3200000,
+                'occurred_at' => now()->subHours(4),
+            ]
+        );
 
         // -----------------------------------------------------------------
         // 5. SHIPMENT 2: DELAYED with ACTIVE EXCEPTION (Customs / Weather)
@@ -319,44 +331,56 @@ class CargoTraceSeeder extends Seeder
             ]
         );
 
-        $teSin = TrackingEvent::create([
-            'shipment_id' => $shipment2->id,
-            'location_id' => $locSinPort->id,
-            'created_by' => $operator->id,
-            'status' => 'created',
-            'event_title' => 'Export Manifest Lodged in Singapore',
-            'description' => 'Cargo received at Jurong PSA Terminal and verified by freight forwarder.',
-            'latitude' => 1.2644000,
-            'longitude' => 103.8222000,
-            'occurred_at' => now()->subHours(68),
-        ]);
+        $teSin = TrackingEvent::firstOrCreate(
+            [
+                'shipment_id' => $shipment2->id,
+                'status' => 'created',
+                'event_title' => 'Export Manifest Lodged in Singapore',
+            ],
+            [
+                'location_id' => $locSinPort->id,
+                'created_by' => $operator->id,
+                'description' => 'Cargo received at Jurong PSA Terminal and verified by freight forwarder.',
+                'latitude' => 1.2644000,
+                'longitude' => 103.8222000,
+                'occurred_at' => now()->subHours(68),
+            ]
+        );
 
-        $teBatam = TrackingEvent::create([
-            'shipment_id' => $shipment2->id,
-            'location_id' => null,
-            'created_by' => $operator->id,
-            'status' => 'in_transit',
-            'event_title' => 'Vessel Anchored near Karimun Strait',
-            'description' => 'Heavy tropical squall and wave height exceeded safety threshold. Vessel temporarily anchored.',
-            'latitude' => 1.0900000,
-            'longitude' => 103.4500000,
-            'occurred_at' => now()->subHours(24),
-        ]);
+        $teBatam = TrackingEvent::firstOrCreate(
+            [
+                'shipment_id' => $shipment2->id,
+                'status' => 'in_transit',
+                'event_title' => 'Vessel Anchored near Karimun Strait',
+            ],
+            [
+                'location_id' => null,
+                'created_by' => $operator->id,
+                'description' => 'Heavy tropical squall and wave height exceeded safety threshold. Vessel temporarily anchored.',
+                'latitude' => 1.0900000,
+                'longitude' => 103.4500000,
+                'occurred_at' => now()->subHours(24),
+            ]
+        );
 
         // Active Exception for Shipment 2
-        ShipmentException::create([
-            'shipment_id' => $shipment2->id,
-            'tracking_event_id' => $teBatam->id,
-            'reported_by' => $operator->id,
-            'resolved_by' => null,
-            'exception_type' => 'weather_delay',
-            'severity' => 'high',
-            'reason' => 'Extreme weather conditions in South China Sea / Karimun Strait caused navigation suspension by harbor master.',
-            'resolution_notes' => 'Monitoring maritime radar. Vessel projected to resume journey once squall subsides.',
-            'status' => 'investigating',
-            'detected_at' => now()->subHours(24),
-            'resolved_at' => null,
-        ]);
+        ShipmentException::firstOrCreate(
+            [
+                'shipment_id' => $shipment2->id,
+                'exception_type' => 'weather_delay',
+            ],
+            [
+                'tracking_event_id' => $teBatam->id,
+                'reported_by' => $operator->id,
+                'resolved_by' => null,
+                'severity' => 'high',
+                'reason' => 'Extreme weather conditions in South China Sea / Karimun Strait caused navigation suspension by harbor master.',
+                'resolution_notes' => 'Monitoring maritime radar. Vessel projected to resume journey once squall subsides.',
+                'status' => 'investigating',
+                'detected_at' => now()->subHours(24),
+                'resolved_at' => null,
+            ]
+        );
 
         // -----------------------------------------------------------------
         // 6. SHIPMENT 3: DELIVERED (Terminal State Demo)
@@ -407,51 +431,67 @@ class CargoTraceSeeder extends Seeder
             ]
         );
 
-        TrackingEvent::create([
-            'shipment_id' => $shipment3->id,
-            'location_id' => $locHubSby->id,
-            'created_by' => $operator->id,
-            'status' => 'delivered',
-            'event_title' => 'Shipment Successfully Delivered',
-            'description' => 'Package handed directly to recipient Siti Nurhaliza with valid digital signature.',
-            'latitude' => -7.2840000,
-            'longitude' => 112.6950000,
-            'occurred_at' => now()->subDays(3)->addHours(2),
-        ]);
+        TrackingEvent::firstOrCreate(
+            [
+                'shipment_id' => $shipment3->id,
+                'status' => 'delivered',
+            ],
+            [
+                'location_id' => $locHubSby->id,
+                'created_by' => $operator->id,
+                'event_title' => 'Shipment Successfully Delivered',
+                'description' => 'Package handed directly to recipient Siti Nurhaliza with valid digital signature.',
+                'latitude' => -7.2840000,
+                'longitude' => 112.6950000,
+                'occurred_at' => now()->subDays(3)->addHours(2),
+            ]
+        );
 
         // -----------------------------------------------------------------
         // 7. NOTIFICATIONS & AUDIT LOGS
         // -----------------------------------------------------------------
-        Notification::create([
-            'user_id' => $customer2->id,
-            'shipment_id' => $shipment2->id,
-            'type' => 'delay',
-            'title' => 'Keterlambatan Pengiriman: ' . $shipment2->tracking_number,
-            'message' => 'Kapal pengangkut kargo Anda mengalami penundaan karena cuaca buruk di Selat Karimun (Delay 32 Jam).',
-            'is_read' => false,
-            'created_at' => now()->subHours(20),
-        ]);
+        Notification::firstOrCreate(
+            [
+                'user_id' => $customer2->id,
+                'shipment_id' => $shipment2->id,
+                'type' => 'delay',
+            ],
+            [
+                'title' => 'Keterlambatan Pengiriman: ' . $shipment2->tracking_number,
+                'message' => 'Kapal pengangkut kargo Anda mengalami penundaan karena cuaca buruk di Selat Karimun (Delay 32 Jam).',
+                'is_read' => false,
+                'created_at' => now()->subHours(20),
+            ]
+        );
 
-        Notification::create([
-            'user_id' => $customer->id,
-            'shipment_id' => $shipment1->id,
-            'type' => 'info',
-            'title' => 'Update Lokasi: ' . $shipment1->tracking_number,
-            'message' => 'Kapal SMDR-Nusantara sedang berlayar melintasi koridor laut Jawa.',
-            'is_read' => true,
-            'read_at' => now()->subHours(3),
-            'created_at' => now()->subHours(4),
-        ]);
+        Notification::firstOrCreate(
+            [
+                'user_id' => $customer->id,
+                'shipment_id' => $shipment1->id,
+                'type' => 'info',
+            ],
+            [
+                'title' => 'Update Lokasi: ' . $shipment1->tracking_number,
+                'message' => 'Kapal SMDR-Nusantara sedang berlayar melintasi koridor laut Jawa.',
+                'is_read' => true,
+                'read_at' => now()->subHours(3),
+                'created_at' => now()->subHours(4),
+            ]
+        );
 
-        AuditLog::create([
-            'user_id' => $operator->id,
-            'action' => 'shipment.status_updated',
-            'auditable_type' => Shipment::class,
-            'auditable_id' => $shipment2->id,
-            'old_values' => ['status' => 'picked_up', 'is_delayed' => false],
-            'new_values' => ['status' => 'in_transit', 'is_delayed' => true, 'delay_hours' => 32.0],
-            'ip_address' => '127.0.0.1',
-            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) CargoTrace/OperatorConsole',
-        ]);
+        AuditLog::firstOrCreate(
+            [
+                'user_id' => $operator->id,
+                'action' => 'shipment.status_updated',
+                'auditable_type' => Shipment::class,
+                'auditable_id' => $shipment2->id,
+            ],
+            [
+                'old_values' => ['status' => 'picked_up', 'is_delayed' => false],
+                'new_values' => ['status' => 'in_transit', 'is_delayed' => true, 'delay_hours' => 32.0],
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) CargoTrace/OperatorConsole',
+            ]
+        );
     }
 }

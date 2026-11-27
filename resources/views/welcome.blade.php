@@ -257,6 +257,115 @@
 
         </div>
 
+        <!-- SECTION 1.5: SPECIFIC TRACKING RESULT (If searched, placed immediately under Hero for direct visibility) -->
+        @if($searched)
+            <div id="trackingResultSection" class="pt-2 pb-6">
+                @if($shipment)
+                    <div class="space-y-6">
+                        
+                        <div class="bg-white rounded-3xl p-6 border-2 border-[#0B1957] shadow-xl flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <span class="text-xs uppercase font-bold tracking-wider text-[#0B1957]/60 block">Hasil Pelacakan Nomor Resi</span>
+                                <div class="flex items-center gap-3 mt-1">
+                                    <h2 class="text-2xl sm:text-3xl font-black text-[#0B1957] font-mono">{{ $shipment->tracking_number }}</h2>
+                                    <span class="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-600 text-white' : ($shipment->status === 'exception' ? 'bg-rose-500 text-white' : 'bg-[#0B1957] text-[#D1E8FF]') }}">
+                                        {{ str_replace('_', ' ', $shipment->status) }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
+                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Carrier</span>
+                                    <span class="font-bold text-[#0B1957] text-sm">{{ $shipment->carrier->name ?? 'CargoTrace' }}</span>
+                                </div>
+                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
+                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Layanan</span>
+                                    <span class="font-bold text-[#0B1957] text-sm uppercase">{{ $shipment->service_type }}</span>
+                                </div>
+                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
+                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Kondisi ETA</span>
+                                    @if($shipment->is_delayed)
+                                        <span class="font-bold text-rose-600 text-sm">DELAY {{ $shipment->delay_hours }}h ({{ $shipment->delay_severity }})</span>
+                                    @else
+                                        <span class="font-bold text-emerald-600 text-sm">ON-TIME</span>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 12-Col Responsive Grid for Results -->
+                        <div class="grid grid-cols-12 gap-6 items-start">
+                            
+                            <!-- Single Shipment Map (Col 8) -->
+                            <div class="col-span-12 lg:col-span-8 bg-white rounded-3xl overflow-hidden border border-[#0B1957]/10 shadow-xl flex flex-col">
+                                <div class="p-5 border-b border-[#0B1957]/10 flex items-center justify-between bg-[#D1E8FF]/20">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-map-location-dot text-[#0B1957] text-lg"></i>
+                                        <span class="font-bold text-[#0B1957] text-base">Rute Khusus Resi {{ $shipment->tracking_number }}</span>
+                                    </div>
+                                    <span class="text-xs text-[#0B1957]/60 font-medium">OpenStreetMap &bull; Leaflet.js</span>
+                                </div>
+                                <div id="shipmentMap" class="w-full h-[380px] z-10"></div>
+                            </div>
+
+                            <!-- Weather Card (Col 4) -->
+                            <div class="col-span-12 lg:col-span-4 bg-white p-6 rounded-3xl border border-[#0B1957]/10 shadow-xl space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-[#0B1957]/60 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-cloud-sun text-[#4379F2]"></i> Cuaca di Lokasi Kargo
+                                    </span>
+                                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold {{ $weatherData['status'] === 'online' ? 'bg-[#D1E8FF] text-[#0B1957]' : 'bg-slate-200 text-slate-700' }}">
+                                        {{ $weatherData['status'] === 'online' ? 'Open-Meteo' : 'Fallback' }}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-2xl bg-[#D1E8FF] flex items-center justify-center text-[#0B1957] text-2xl">
+                                            <i class="fa-solid {{ $weatherData['icon'] }} text-[#0B1957]"></i>
+                                        </div>
+                                        <div>
+                                            <span class="text-3xl font-black text-[#0B1957] font-serif-title">{{ $weatherData['temperature'] }}&deg;C</span>
+                                            <p class="text-xs font-semibold text-[#0B1957]/80">{{ $weatherData['condition'] }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right text-xs text-[#0B1957]/70 font-medium">
+                                        <p><i class="fa-solid fa-wind mr-1"></i> {{ $weatherData['windspeed'] }} km/h</p>
+                                        <p class="mt-0.5 text-[11px]">Arah: {{ $weatherData['winddirection'] }}&deg;</p>
+                                    </div>
+                                </div>
+
+                                <!-- Parties -->
+                                <div class="border-t border-[#0B1957]/10 pt-3 space-y-2 text-xs">
+                                    <div>
+                                        <span class="text-[10px] uppercase font-bold text-[#0B1957]/50 block">Pengirim:</span>
+                                        <span class="font-bold text-[#0B1957]">{{ $shipment->sender_name }} ({{ $shipment->sender_address }})</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] uppercase font-bold text-[#0B1957]/50 block">Penerima:</span>
+                                        <span class="font-bold text-[#0B1957]">{{ $shipment->recipient_name }} ({{ $shipment->recipient_address }})</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                @else
+                    <div class="bg-white p-10 rounded-3xl border-2 border-rose-300 shadow-xl max-w-lg mx-auto text-center space-y-3">
+                        <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-[#0B1957]">Resi Tidak Ditemukan</h3>
+                        <p class="text-xs text-[#0B1957]/70 leading-relaxed">
+                            Nomor resi <strong class="font-mono text-rose-600 font-bold">{{ $trackingNumber }}</strong> belum terdaftar di sistem.
+                        </p>
+                    </div>
+                @endif
+            </div>
+        @endif
+
         <!-- SECTION 2: DEDICATED GLOBAL LIVE MAP DUNIA (Always Visible & Interactive) -->
         <div id="globalLiveMapSection" class="pt-8">
             <div class="bg-white rounded-[32px] p-8 border-2 border-[#0B1957] shadow-2xl space-y-6">
@@ -340,114 +449,7 @@
             </div>
         </div>
 
-        <!-- SECTION 3: SPECIFIC TRACKING RESULT (If searched) -->
-        @if($searched)
-            <div id="trackingResultSection" class="pt-4 pb-12">
-                @if($shipment)
-                    <div class="space-y-6">
-                        
-                        <div class="bg-white rounded-3xl p-6 border-2 border-[#0B1957] shadow-xl flex flex-wrap items-center justify-between gap-4">
-                            <div>
-                                <span class="text-xs uppercase font-bold tracking-wider text-[#0B1957]/60 block">Hasil Pelacakan Nomor Resi</span>
-                                <div class="flex items-center gap-3 mt-1">
-                                    <h2 class="text-2xl sm:text-3xl font-black text-[#0B1957] font-mono">{{ $shipment->tracking_number }}</h2>
-                                    <span class="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-600 text-white' : ($shipment->status === 'exception' ? 'bg-rose-500 text-white' : 'bg-[#0B1957] text-[#D1E8FF]') }}">
-                                        {{ str_replace('_', ' ', $shipment->status) }}
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
-                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
-                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Carrier</span>
-                                    <span class="font-bold text-[#0B1957] text-sm">{{ $shipment->carrier->name ?? 'CargoTrace' }}</span>
-                                </div>
-                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
-                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Layanan</span>
-                                    <span class="font-bold text-[#0B1957] text-sm uppercase">{{ $shipment->service_type }}</span>
-                                </div>
-                                <div class="bg-[#F8F3EA] px-4 py-2.5 rounded-2xl border border-[#0B1957]/10">
-                                    <span class="text-[#0B1957]/60 block text-[10px] uppercase font-bold">Kondisi ETA</span>
-                                    @if($shipment->is_delayed)
-                                        <span class="font-bold text-rose-600 text-sm">DELAY {{ $shipment->delay_hours }}h ({{ $shipment->delay_severity }})</span>
-                                    @else
-                                        <span class="font-bold text-emerald-600 text-sm">ON-TIME</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 12-Col Responsive Grid for Results -->
-                        <div class="grid grid-cols-12 gap-6 items-start">
-                            
-                            <!-- Single Shipment Map (Col 8) -->
-                            <div class="col-span-12 lg:col-span-8 bg-white rounded-3xl overflow-hidden border border-[#0B1957]/10 shadow-xl flex flex-col">
-                                <div class="p-5 border-b border-[#0B1957]/10 flex items-center justify-between bg-[#D1E8FF]/20">
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-map-location-dot text-[#0B1957] text-lg"></i>
-                                        <span class="font-bold text-[#0B1957] text-base">Rute Khusus Resi {{ $shipment->tracking_number }}</span>
-                                    </div>
-                                    <span class="text-xs text-[#0B1957]/60 font-medium">OpenStreetMap &bull; Leaflet.js</span>
-                                </div>
-                                <div id="shipmentMap" class="w-full h-[380px] z-10"></div>
-                            </div>
-
-                            <!-- Weather Card (Col 4) -->
-                            <div class="col-span-12 lg:col-span-4 bg-white p-6 rounded-3xl border border-[#0B1957]/10 shadow-xl space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-[#0B1957]/60 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-cloud-sun text-[#4379F2]"></i> Cuaca di Lokasi Kargo
-                                    </span>
-                                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold {{ $weatherData['status'] === 'online' ? 'bg-[#D1E8FF] text-[#0B1957]' : 'bg-slate-200 text-slate-700' }}">
-                                        {{ $weatherData['status'] === 'online' ? 'Open-Meteo' : 'Fallback' }}
-                                    </span>
-                                </div>
-
-                                <div class="flex items-center justify-between pt-2">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-12 h-12 rounded-2xl bg-[#D1E8FF] flex items-center justify-center text-[#0B1957] text-2xl">
-                                            <i class="fa-solid {{ $weatherData['icon'] }}"></i>
-                                        </div>
-                                        <div>
-                                            <span class="text-3xl font-black text-[#0B1957] font-serif-title">{{ $weatherData['temperature'] }}&deg;C</span>
-                                            <p class="text-xs font-semibold text-[#0B1957]/80">{{ $weatherData['condition'] }}</p>
-                                        </div>
-                                    </div>
-                                    <div class="text-right text-xs text-[#0B1957]/70 font-medium">
-                                        <p><i class="fa-solid fa-wind mr-1"></i> {{ $weatherData['windspeed'] }} km/h</p>
-                                        <p class="mt-0.5 text-[11px]">Arah: {{ $weatherData['winddirection'] }}&deg;</p>
-                                    </div>
-                                </div>
-
-                                <!-- Parties -->
-                                <div class="border-t border-[#0B1957]/10 pt-3 space-y-2 text-xs">
-                                    <div>
-                                        <span class="text-[10px] uppercase font-bold text-[#0B1957]/50 block">Pengirim:</span>
-                                        <span class="font-bold text-[#0B1957]">{{ $shipment->sender_name }} ({{ $shipment->sender_address }})</span>
-                                    </div>
-                                    <div>
-                                        <span class="text-[10px] uppercase font-bold text-[#0B1957]/50 block">Penerima:</span>
-                                        <span class="font-bold text-[#0B1957]">{{ $shipment->recipient_name }} ({{ $shipment->recipient_address }})</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-
-                    </div>
-                @else
-                    <div class="bg-white p-10 rounded-3xl border-2 border-rose-300 shadow-xl max-w-lg mx-auto text-center space-y-3">
-                        <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                        </div>
-                        <h3 class="text-xl font-bold text-[#0B1957]">Resi Tidak Ditemukan</h3>
-                        <p class="text-xs text-[#0B1957]/70 leading-relaxed">
-                            Nomor resi <strong class="font-mono text-rose-600 font-bold">{{ $trackingNumber }}</strong> belum terdaftar.
-                        </p>
-                    </div>
-                @endif
-            </div>
-        @endif
+        <!-- SECTION 2: DEDICATED GLOBAL LIVE MAP DUNIA (Always Visible & Interactive) -->
 
         <!-- SECTION 4: NETWORK SUMMARY -->
         <div id="shipmentNetworkSection" class="pt-8 pb-12">
