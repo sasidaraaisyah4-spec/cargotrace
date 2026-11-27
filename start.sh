@@ -9,7 +9,11 @@ if [ -n "$DB_HOST" ] && [ "$DB_HOST" != "127.0.0.1" ]; then
     php artisan migrate --force --no-interaction || true
     php artisan db:seed --force --no-interaction || true
 else
-    echo "==> Local / SQLite / Skip automatic migration."
+    echo "==> Standalone / SQLite container setup..."
+    mkdir -p database
+    touch database/database.sqlite
+    php artisan migrate --force --no-interaction || true
+    php artisan db:seed --force --no-interaction || true
 fi
 
 # Clear and optimize configuration for production

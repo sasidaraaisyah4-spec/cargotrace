@@ -688,6 +688,15 @@
                 worldMap.fitBounds(combined, { padding: [50, 50] });
             }
         }
+        // Auto-scroll to tracking result if searched
+        @if($searched)
+            setTimeout(() => {
+                const resultSection = document.getElementById('trackingResultSection');
+                if (resultSection) {
+                    resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 300);
+        @endif
     </script>
 
 </body>
