@@ -1,4 +1,4 @@
-# CargoTrace — Platform Visibilitas & Pelacakan Kargo Global
+# CargoTrace — Global Shipment Visibility & Real-Time Tracking Platform
 
 [![Laravel Version](https://img.shields.io/badge/Laravel-8.83-FF2D20?style=flat&logo=laravel)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20%7C%208.x-777BB4?style=flat&logo=php)](https://php.net)
@@ -6,87 +6,87 @@
 [![Tests](https://img.shields.io/badge/PHPUnit-12%20Passed-brightgreen?style=flat&logo=checkmarx)](https://phpunit.de)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **Proyek Portofolio Akademik:** Ujian Akhir Semester (UAS) Pemrograman Web 2  
-> **Arsitektur Sistem:** Service Layer Pattern &bull; Role-Based Access Control (RBAC) &bull; Leaflet.js Geolocation &bull; Open-Meteo Weather API &bull; REST API dengan Laravel Sanctum
+> **Academic Portfolio Project:** Web Programming 2 — UAS Final Project Specification  
+> **Core Architecture:** Service Layer Pattern &bull; Role-Based Access Control (RBAC) &bull; Leaflet.js 3D Perspective Geolocation &bull; Open-Meteo Weather API &bull; REST API with Laravel Sanctum
 
 ---
 
-## 1. Masalah & Solusi Bisnis
+## 1. Problem Statement & Business Solution
 
-### Permasalahan yang Dihadapi (Problem)
-- Informasi pelacakan kargo dan rantai pasok maritim seringkali tersebar di berbagai sistem ekspedisi yang terpisah, sehingga menyulitkan pemantauan menyeluruh.
-- Pelanggan (*Customer*) kesulitan mengetahui posisi barang terkini, riwayat perjalanan yang transparan, serta estimasi waktu tiba (*Estimated Time of Arrival* / ETA) yang terprediksi secara akurat.
-- Keterlambatan dan kendala operasional (*logistics exceptions* seperti cuaca ekstrem, penahanan bea cukai, atau kepadatan pelabuhan) seringkali tidak terdeteksi sejak awal, menyebabkan keterlambatan penanganan dan kerugian operasional.
+### Industry Problem
+- In global intermodal logistics, shipment tracking data is traditionally fragmented across disparate carrier systems, shipping portals, and terrestrial manifests.
+- Enterprise shippers and end-customers lack unified real-time visibility, deterministic delivery timeline predictions, and reliable Estimated Time of Arrival (ETA).
+- Operational anomalies—such as severe maritime weather, customs inspections, and harbor berth congestion—are rarely communicated proactively, resulting in expensive demurrage and reactive exception management.
 
-### Solusi CargoTrace (Solution)
-- **Siklus Hidup Kargo Terstandarisasi:** Menggunakan *State Machine* terpusat yang memvalidasi setiap tahapan pengiriman (`CREATED -> BOOKED -> PICKED_UP -> IN_TRANSIT -> OUT_FOR_DELIVERY -> DELIVERED`) serta mengunci status terminal (`DELIVERED`) dari manipulasi.
-- **Linimasa Kronologis Append-Only:** Riwayat pergerakan kargo bersifat historis dan auditabel, menjamin pencatatan waktu tidak pernah mendahului kejadian sebelumnya (`occurred_at >= last_event`).
-- **Mesin Kalkulasi Deterministik ETA & Delay:** Perhitungan keterlambatan matematis otomatis berdasarkan ambang batas waktu (*threshold* default 12 jam) lengkap dengan pembagian tingkat keparahan (*Severity: LOW, MEDIUM, HIGH*).
-- **Visualisasi Geospasial Interaktif & Efek 3D:** Integrasi peta interaktif **Leaflet.js + OpenStreetMap** dengan visualisasi rute maritim berdimensi (*3D Perspective Radar View*), garis koordinat bercahaya (*glow polyline*), dan titik checkpoint dinamis.
-- **Integrasi Cuaca Maritim Real-Time:** Panggilan langsung ke **Open-Meteo REST API** untuk menyajikan data suhu, kecepatan angin, dan kondisi cuaca di titik koordinat kapal terkini.
-- **Manajemen Kendala Logistik (Exceptions):** Alur kerja terstruktur untuk pelaporan, eskalasi status, dan penyelesaian hambatan operasional (`OPEN -> INVESTIGATING -> RESOLVED`).
+### The CargoTrace Solution
+- **State Machine-Governed Lifecycle:** A centralized, deterministic state machine controlling shipment progression (`CREATED -> BOOKED -> PICKED_UP -> IN_TRANSIT -> OUT_FOR_DELIVERY -> DELIVERED`), strictly preventing illegal jumps and locking terminal states (`DELIVERED`) against post-facto tampering.
+- **Append-Only Chronological Event Timeline:** Audit-grade event ledger enforcing chronological validity (`occurred_at >= last_event_timestamp`), preventing retroactive timeline falsification.
+- **Deterministic ETA & Delay Engine:** Automated mathematical delay calculation against a configurable threshold (default: 12 hours) with automated severity grading (`LOW`, `MEDIUM`, `HIGH`).
+- **3D Geospatial Visualization & Maritime Routing:** Interactive routing on **Leaflet.js + OpenStreetMap** enhanced with an isometric 3D radar perspective tilt, high-resolution satellite bathymetry reliefs (Esri World Imagery), neon-glow linear polylines, and dynamic coordinate markers.
+- **Real-Time Maritime Weather Telemetry:** Live meteorological integration with the **Open-Meteo REST API** delivering atmospheric temperature, wind speed, and squall conditions at the cargo vessel's current GPS coordinates.
+- **Structured Exception Management:** Formal workflow for capturing, investigating, and resolving operational bottlenecks (`OPEN -> INVESTIGATING -> RESOLVED`).
 
 ---
 
-## 2. Tumpukan Teknologi & Layanan Eksternal
+## 2. Technology Stack & External Services
 
-| Lapisan (Layer) | Teknologi | Detail Implementasi |
+| Architectural Layer | Technology | Engineering Details |
 | :--- | :--- | :--- |
-| **Backend Framework** | Laravel 8.83.29 (PHP 7.4 / 8.x) | Eloquent ORM, Service Layer, Laravel Sanctum, Form Requests |
-| **Basis Data** | MySQL 8.0+ | InnoDB Engine, Relasi Foreign Key, Composite Indexing |
-| **Antarmuka (Frontend)** | Blade + Tailwind CSS (CDN) | Palet Maritim (`#F8F3EA`, `#0B1957`, `#9ECCFA`, `#D1E8FF`), Desain Responsif Bento Grid |
-| **Mesin Pemetaan** | Leaflet.js + OpenStreetMap | Visualisasi Rute Polylines, Layer Relief Satelit, Efek 3D Perspektif |
-| **Analitik Grafik** | Chart.js | Diagram Distribusi Status Kargo (Doughnut) & Beban Ekspedisi (Bar Chart) |
-| **API Cuaca Eksternal** | Open-Meteo REST API | Suhu, Kecepatan & Arah Angin, Status Cuaca Real-Time |
-| **API Geocoding** | Nominatim OpenStreetMap | Konversi Alamat/Pelabuhan ke Koordinat Lintang & Bujur |
-| **Pengujian Otomatis** | PHPUnit 9.6 | Feature Tests untuk Autentikasi, Hak Akses RBAC, dan Aturan Bisnis |
+| **Backend Framework** | Laravel 8.83.29 (PHP 7.4 / 8.x) | Eloquent ORM, Service Layer Pattern, Form Request Validation, Sanctum Tokens |
+| **Database Engine** | MySQL 8.0+ / Serverless MySQL | InnoDB, Strict Foreign Key Constraints, Composite & Unique Indexing |
+| **Frontend UI** | Blade + Tailwind CSS (CDN) | Maritime Logistics Palette (`#F8F3EA`, `#0B1957`, `#9ECCFA`, `#D1E8FF`), Bento Grid Layout |
+| **Geospatial Engine** | Leaflet.js + OpenStreetMap | Custom Polyline Layers, 3D Isometric Perspective Tilt, Satellite / Default OSM Switcher |
+| **Data Analytics** | Chart.js | Cargo Status Doughnut Distribution & Carrier Allocation Bar Charts |
+| **External Weather API**| Open-Meteo REST API | Real-Time Temperature, Wind Velocity, and Maritime Marine Telemetry |
+| **External Geocoding** | Nominatim OpenStreetMap | Reverse Geocoding & Port/Hub Coordinate Resolution |
+| **Automated Testing** | PHPUnit 9.6 | Feature & Integration Test Suites for Auth, RBAC Authorization, and Business Rules |
 
 ---
 
-## 3. Arsitektur Sistem: Pola Service Layer
+## 3. System Architecture: The Service Layer Pattern
 
-CargoTrace menerapkan prinsip **Thin Controller, Fat Service** agar alur logika bisnis terisolasi dari lapisan HTTP:
+CargoTrace strictly adheres to the **Thin Controller, Fat Service** architectural pattern to ensure separation of concerns, high testability, and framework decoupling:
 
 ```mermaid
 flowchart TD
-    Client["Browser / REST Client"] --> MW["Middleware: RoleMiddleware & Sanctum"]
-    MW --> Ctrl["Controllers (Entry Point HTTP)"]
-    Ctrl --> Svc["Service Layer (Pusat Logika Bisnis)"]
+    Client["Browser / REST API Client"] --> MW["Middleware: RoleMiddleware & Sanctum"]
+    MW --> Ctrl["HTTP Controllers (Entry Point / Validation)"]
+    Ctrl --> Svc["Service Layer Engine (Business Logic)"]
     
     subgraph Services ["app/Services/"]
-        S1["ShipmentService\n(Validasi State Machine & DB Transactions)"]
-        S2["EtaService\n(Kalkulasi Deterministik Delay & Severity)"]
-        S3["TrackingService\n(Validasi Kronologis Append-Only Timeline)"]
-        S4["ExceptionService\n(Eskalasi & Resolusi Kendala Kargo)"]
-        S5["ExternalApiService\n(Integrasi Open-Meteo Weather & Geocoding)"]
+        S1["ShipmentService\n(State Machine & DB Transactions)"]
+        S2["EtaService\n(Deterministic Delay & Severity Engine)"]
+        S3["TrackingService\n(Append-Only Chronological Timeline)"]
+        S4["ExceptionService\n(Operational Bottlenecks & Escalation)"]
+        S5["ExternalApiService\n(Open-Meteo Weather & Geospatial Data)"]
     end
     
     Svc --> Services
-    Services --> Models["Model Eloquent ORM & Basis Data MySQL"]
+    Services --> Models["Eloquent ORM Models & MySQL Database"]
 ```
 
 ---
 
-## 4. Diagram Relasi Entitas (ERD & Data Dictionary)
+## 4. Entity Relationship Diagram (ERD & Data Schema)
 
-Struktur tabel database dirancang dengan relasi integritas referensial yang kuat sesuai panduan UAS:
+The database schema is structured with strict referential integrity and foreign key constraints:
 
 ```mermaid
 erDiagram
-    users ||--o{ shipments : "membuat / memiliki"
-    users ||--o{ tracking_events : "mencatat"
-    users ||--o{ shipment_exceptions : "melaporkan / menyelesaikan"
-    users ||--o{ notifications : "menerima"
-    users ||--o{ audit_logs : "memicu aktivitas"
+    users ||--o{ shipments : "owns / creates"
+    users ||--o{ tracking_events : "records"
+    users ||--o{ shipment_exceptions : "reports / resolves"
+    users ||--o{ notifications : "receives"
+    users ||--o{ audit_logs : "triggers"
 
-    carriers ||--o{ shipments : "ditugaskan ke"
-    locations ||--o{ shipments : "asal / tujuan"
-    locations ||--o{ tracking_events : "lokasi checkpoint"
+    carriers ||--o{ shipments : "assigned carrier"
+    locations ||--o{ shipments : "origin / destination hub"
+    locations ||--o{ tracking_events : "checkpoint location"
 
-    shipments ||--|{ shipment_items : "memuat komoditas"
-    shipments ||--o{ tracking_events : "riwayat kronologis"
-    shipments ||--o{ shipment_exceptions : "kendala operasional"
-    shipments ||--o{ notifications : "peringatan otomatis"
+    shipments ||--|{ shipment_items : "contains cargo goods"
+    shipments ||--o{ tracking_events : "chronological ledger"
+    shipments ||--o{ shipment_exceptions : "operational exceptions"
+    shipments ||--o{ notifications : "generates alerts"
 
     users {
         bigint id PK
@@ -139,69 +139,70 @@ erDiagram
 
 ---
 
-## 5. Matriks Hak Akses Pengguna (Role-Based Access Control)
+## 5. Role-Based Access Control (RBAC Matrix)
 
-Aplikasi memiliki 3 peran dengan proteksi otorisasi di level server:
+All routes, controller actions, and API endpoints enforce strict server-side authorization:
 
-| Fitur & Modul | Administrator | Logistics Operator | Customer |
+| Application Feature & Module | Administrator | Logistics Operator | Customer |
 | :--- | :---: | :---: | :---: |
-| **Lihat Dashboard Publik & Global Live Map** | ✅ | ✅ | ✅ |
-| **Lihat Semua Daftar Pengiriman (All Shipments)**| ✅ | ✅ | ❌ *(Hanya milik sendiri)* |
-| **Buat Pengiriman Baru (Booking Shipment)** | ✅ | ✅ | ❌ |
-| **Tambah Riwayat Perjalanan (Tracking Event)** | ✅ | ✅ | ❌ |
-| **Lapor & Selesaikan Kendala (Exceptions)** | ✅ | ✅ | ❌ |
-| **Kelola Mitra Ekspedisi (Carriers Management)** | ✅ | ❌ | ❌ |
-| **Kelola Pelabuhan & Hub (Locations Hub)** | ✅ | ❌ | ❌ |
-| **Lihat Catatan Aktivitas Sistem (Audit Logs)** | ✅ | ❌ | ❌ |
-| **Menerima Peringatan Notifikasi Keterlambatan**| ✅ | ✅ | ✅ |
+| **Public Tracking & Global Live Map** | ✅ | ✅ | ✅ |
+| **View All Shipments Directory** | ✅ | ✅ | ❌ *(Own shipments only)* |
+| **Create New Cargo Booking** | ✅ | ✅ | ❌ |
+| **Append Tracking Timeline Events** | ✅ | ✅ | ❌ |
+| **Report & Resolve Operational Exceptions**| ✅ | ✅ | ❌ |
+| **Manage Carrier Partners (Carriers Hub)** | ✅ | ❌ | ❌ |
+| **Manage Port & Hub Terminals (Locations)**| ✅ | ❌ | ❌ |
+| **Inspect System Security Logs (Audit Trail)**| ✅ | ❌ | ❌ |
+| **Receive Cargo Delay & Status Notifications**| ✅ | ✅ | ✅ |
 
 ---
 
-## 6. Skenario Uji Demo Langsung (Panduan Ujian UAS)
+## 6. Live Demonstration & Verification Walkthrough
 
-Gunakan skenario teruji berikut saat mempresentasikan aplikasi di hadapan dosen:
+Follow this scenario when demonstrating the platform to evaluators or stakeholders:
 
-### Skenario 1: Halaman Depan & Peta Dunia Interaktif (Global Live Map)
-1. Buka browser di alamat `http://127.0.0.1:8000`.
-2. Tunjukkan **Peta Dunia Live Pergerakan Kargo** berdimensi 3D perspektif yang dapat di-toggle (*Mode 3D ON/OFF*).
-3. Klik tombol resi demo **`CT-20261107-JKTSBY001`**:
-   - Tunjukkan garis rute linier pelayaran dari Pelabuhan Tanjung Priok ke Tanjung Perak.
-   - Tunjukkan **Widget Cuaca Real-Time Open-Meteo** pada koordinat kapal saat ini.
-4. Klik tombol resi demo **`CT-20261108-SGSUB999`**:
-   - Tunjukkan indikator keterlambatan otomatis: **`DELAY 32.00h (HIGH)`**.
-   - Tunjukkan titik penanda merah di Selat Karimun akibat kendala cuaca buruk (*Weather Delay*).
+### Scenario 1: Public Landing Page & Global 3D Interactive Map
+1. Navigate to the root URL (`/` or live domain).
+2. The **Global Live Map** visualizes real-time maritime corridors across Southeast Asia with dynamic 3D perspective tilt toggling and **Satellite 3D vs. Default OSM** layer switching.
+3. Test Demo Tracking Code **`CT-20261107-JKTSBY001`**:
+   - The browser automatically smooth-scrolls directly to the shipment summary card.
+   - Shows the linear voyage polyline from Port of Tanjung Priok (Jakarta) to Port of Tanjung Perak (Surabaya).
+   - Displays the **Open-Meteo Live Weather Widget** at the vessel's current sea coordinates.
+4. Test Demo Tracking Code **`CT-20261108-SGSUB999`**:
+   - Demonstrates automated delay detection: **`DELAY 32.00h (HIGH)`**.
+   - Displays a red exception pin at the Karimun Strait caused by extreme weather conditions.
 
-### Skenario 2: Login Multi-Role (Gunakan Tombol Quick Demo UAS)
-Buka menu `/login`, gunakan tombol cepat:
-- **Role Operator:** Buka menu *Shipments*, pilih kargo, lalu klik *Tambah Tracking Event*. Buktikan bahwa riwayat hanya bisa bertambah ke urutan terbawah (*append-only*).
-- **Role Admin:** Buka menu *Carriers*, *Locations*, serta *Audit Trail Logs* (`/dashboard/audit-logs`) untuk membuktikan pencatatan aktivitas, waktu, dan IP pengguna.
-- **Role Customer:** Perhatikan bahwa tata letak antarmuka otomatis berubah menjadi **Topbar Penuh** yang lapang. Customer hanya dapat melihat kargo miliknya sendiri.
+### Scenario 2: Multi-Role Demonstration (1-Click Quick Demo Login)
+Access the Login page (`/login`) and utilize the pre-configured 1-click authentication triggers:
+- **Operator Role:** Navigate to *All Shipments*, open any shipment detail, and click *Add Tracking Event*. Prove the **append-only rule**: new events must have a timestamp greater than or equal to the previous event, maintaining ledger integrity.
+- **Admin Role:** Access master data consoles (*Carriers Management*, *Locations Hub*), and open the *Audit Trail Logs* (`/dashboard/audit-logs`) to review operational events, IP addresses, and user-agent stamps.
+- **Customer Role:** Notice the UI automatically adapts to a spacious **Top Navigation Bar** layout. Query filtering is enforced on the database layer (`where user_id = auth->id`), preventing insecure direct object reference (IDOR 403 Forbidden).
 
 ---
 
-## 7. Instalasi & Cara Menjalankan Lokal
+## 7. Local Installation & Development Setup
 
-### Prasyarat Sistem
-- PHP versi 7.4.x atau 8.x
+### System Prerequisites
+- PHP 7.4.x or 8.x with `pdo_mysql`, `bcmath`, `curl`, and `zip` extensions enabled
 - Composer
-- Basis Data MySQL (via XAMPP atau MySQL Service)
+- MySQL 8.0+ (Local XAMPP or Cloud MySQL)
 
-### Langkah Pemasangan:
-1. **Clone repositori dan masuk ke direktori:**
+### Step-by-Step Installation:
+1. **Clone the repository:**
    ```bash
-   git clone https://github.com/USERNAME/cargotrace.git
+   git clone https://github.com/sasidaraaisyah4-spec/cargotrace.git
    cd cargotrace
    ```
-2. **Pasang paket dependensi PHP:**
+2. **Install Composer dependencies:**
    ```bash
    composer install
    ```
-3. **Salin konfigurasi lingkungan (.env):**
+3. **Configure Environment:**
    ```bash
    copy .env.example .env
    php artisan key:generate
    ```
-4. **Konfigurasikan database pada file `.env`:**
+4. **Set up database parameters in `.env`:**
    ```env
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
@@ -210,45 +211,45 @@ Buka menu `/login`, gunakan tombol cepat:
    DB_USERNAME=root
    DB_PASSWORD=
    ```
-5. **Jalankan migrasi tabel dan seed data demo resmi:**
+5. **Run database migrations and seed official demo records:**
    ```bash
    php artisan migrate:fresh --seed
    ```
-6. **Jalankan server aplikasi:**
+6. **Start local development server:**
    ```bash
    php artisan serve
    ```
-   Akses di browser melalui: `http://127.0.0.1:8000`
+   Open your browser at: `http://127.0.0.1:8000`
 
 ---
 
-## 8. Menjalankan Pengujian Otomatis (Automated Tests)
+## 8. Automated Testing Suite
 
-Aplikasi dilengkapi dengan rangkaian pengujian fitur integrasi otomatis (*automated feature tests*) menggunakan **PHPUnit**:
+CargoTrace includes a comprehensive suite of automated feature integration tests powered by **PHPUnit**:
 
 ```bash
 ./vendor/bin/phpunit tests/Feature
 ```
 
-Pengujian mencakup:
-- **`AuthTest.php`**: Validasi login, proteksi rute, dan token API Sanctum.
-- **`ShipmentAuthorizationTest.php`**: Pencegahan akses silang data customer (*IDOR protection* 403 Forbidden).
-- **`BusinessRulesTest.php`**: Pengujian validasi *State Machine*, *Append-Only Tracking*, kalkulasi deterministik keterlambatan, dan eskalasi kendala operasional.
+### Verified Test Coverage:
+- **`AuthTest.php`**: Validates login credentials, route guards, and Laravel Sanctum bearer token issuance.
+- **`ShipmentAuthorizationTest.php`**: Enforces strict customer ownership isolation, preventing unauthorized cross-tenant data access (HTTP 403 Forbidden).
+- **`BusinessRulesTest.php`**: Asserts deterministic state machine transitions, append-only timestamp chronological order, and mathematical ETA delay severity classifications.
 
 ---
 
-## 9. Akun Demonstrasi (Default Seed Credentials)
+## 9. Demo Credentials (Default Seed Data)
 
-| Role | Nama Pengguna | Alamat Email | Kata Sandi |
+| Role | User Name | Email Address | Password |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | Budi Santoso (Admin) | `admin@cargotrace.com` | `password` |
-| **Logistics Operator** | Hendra Wijaya (Operator) | `operator@cargotrace.com` | `password` |
-| **Customer** | Siti Nurhaliza (Customer) | `customer@toko.com` | `password` |
+| **Administrator** | Alexander Pierce (Admin) | `admin@cargotrace.test` | `password123` |
+| **Logistics Operator** | Bambang Sudiro (Operator) | `operator.jkt@cargotrace.test` | `password123` |
+| **Customer** | Siti Nurhaliza (Customer) | `customer.siti@example.com` | `password123` |
 
-*(Tersedia tombol pintas 1-Click Quick Demo Login pada halaman masuk untuk kemudahan pengujian).*
+*(Convenient 1-Click Quick Demo Login buttons are available directly on the `/login` screen).*
 
 ---
 
-## 10. Lisensi & Hak Cipta
-Dibuat sebagai pemenuhan Proyek Ujian Akhir Semester (UAS) mata kuliah Pemrograman Web 2.  
-Lisensi di bawah **MIT License**.
+## 10. License & Copyright
+Developed as an academic software engineering portfolio project for Web Programming 2.  
+Released under the **MIT License**.
