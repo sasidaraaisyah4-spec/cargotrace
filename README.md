@@ -322,15 +322,26 @@ OK (12 tests, 32 assertions)
 
 ---
 
-## 12. External Attributions & Open Source Credits
+## 12. Academic Integrity, Code Ownership & AI Usage Disclosure
 
-The following third-party libraries and open-source assets are utilized:
-- **Backend Framework:** [Laravel 8.x](https://laravel.com) (Taylor Otwell & Laravel Team)
-- **Mapping & GIS:** [Leaflet.js](https://leafletjs.com) (Vladimir Agafonkin) & [OpenStreetMap](https://www.openstreetmap.org)
-- **Satellite Tiles:** [Esri World Imagery](https://server.arcgisonline.com) & [Carto Voyager](https://carto.com)
-- **Meteorology Telemetry:** [Open-Meteo API](https://open-meteo.com)
-- **Icons & Typography:** [FontAwesome 6](https://fontawesome.com) & [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans)
-- **Charts Engine:** [Chart.js](https://www.chartjs.org)
+In compliance with the **UAS Web Programming 2 Anti-Plagiarism & AI Collaboration Policy (Slide 20)**:
+
+### 1. Statement of Code Ownership & Comprehension
+- All core business logic, relational Eloquent models, validation policies, and state machine transitions implemented in this repository have been developed, thoroughly verified, manually tested, and fully comprehended by the author.
+- The author is fully prepared to defend, explain line-by-line, and trace the execution lifecycle of every module during the **Code Ownership Interview (Slide 19)**.
+
+### 2. Generative AI Collaboration Disclosure
+- Generative AI assistants were utilized transparently as developer-productivity and scaffolding tools (for drafting architectural boilerplate, regex expressions, and styling inspirations).
+- Every AI-suggested code block was strictly verified against Laravel 8 best practices, audited for security vulnerabilities (preventing SQL injection, XSS, CSRF, and mass-assignment), adapted to local project requirements, and verified via automated PHPUnit feature tests.
+
+### 3. External Library & Third-Party Attributions
+The following third-party libraries, icons, and open-source assets are gratefully acknowledged and attributed:
+- **Backend Framework:** [Laravel 8.x](https://laravel.com) (Taylor Otwell & Laravel Team) — Core framework and Eloquent ORM.
+- **Mapping & GIS:** [Leaflet.js](https://leafletjs.com) (Vladimir Agafonkin) & [OpenStreetMap](https://www.openstreetmap.org) — Geospatial coordinate mapping.
+- **Satellite Tiles:** [Esri World Imagery](https://server.arcgisonline.com) & [Carto Voyager](https://carto.com) — High-resolution maritime relief and label tiles.
+- **Meteorology Telemetry:** [Open-Meteo REST API](https://open-meteo.com) — Real-time temperature and maritime wind telemetry.
+- **Icons & Typography:** [FontAwesome 6](https://fontawesome.com) & [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) — UI vector icons and typography.
+- **Charts Engine:** [Chart.js](https://www.chartjs.org) — Doughnut and Bar analytic visualizations.
 
 ---
 
