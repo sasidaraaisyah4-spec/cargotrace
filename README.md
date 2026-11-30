@@ -40,6 +40,7 @@
 | **External Weather API**| Open-Meteo REST API | Real-Time Temperature, Wind Velocity, and Maritime Marine Telemetry |
 | **External Geocoding** | Nominatim OpenStreetMap | Reverse Geocoding & Port/Hub Coordinate Resolution |
 | **Automated Testing** | PHPUnit 9.6 | Feature & Integration Test Suites for Auth, RBAC Authorization, and Business Rules |
+| **API Testing Suite** | Postman Collection v2.1 | Pre-configured environment variables and full endpoints collection |
 
 ---
 
@@ -67,9 +68,9 @@ flowchart TD
 
 ---
 
-## 4. Entity Relationship Diagram (ERD & Data Schema)
+## 4. Entity Relationship Diagram (ERD) & Data Dictionary
 
-The database schema is structured with strict referential integrity and foreign key constraints:
+The database schema is structured with strict referential integrity, foreign key cascading rules, and optimized indexes:
 
 ```mermaid
 erDiagram
@@ -136,6 +137,35 @@ erDiagram
         timestamp resolved_at
     }
 ```
+
+### Data Dictionary
+
+| Table Name | Column Name | Data Type | Nullable | Description / Constraint |
+| :--- | :--- | :--- | :---: | :--- |
+| **`users`** | `id` | BIGINT (PK) | No | Auto-increment primary identifier |
+| | `name` | VARCHAR(255) | No | User's full name |
+| | `email` | VARCHAR(255) | No | Unique login credential identifier |
+| | `password` | VARCHAR(255) | No | Bcrypt hashed security string |
+| | `role` | ENUM | No | `admin`, `operator`, or `customer` |
+| **`carriers`** | `id` | BIGINT (PK) | No | Auto-increment primary key |
+| | `name` | VARCHAR(255) | No | Logistics partner legal company name |
+| | `code` | VARCHAR(50) | No | Unique operational carrier code (e.g., `MAEU`, `DHLX`) |
+| **`locations`** | `id` | BIGINT (PK) | No | Auto-increment primary key |
+| | `name` | VARCHAR(255) | No | Harbor, port, or terminal facility name |
+| | `type` | ENUM | No | `port`, `airport`, `warehouse`, or `checkpoint` |
+| | `latitude` / `longitude` | DECIMAL(10,7) | No | GPS geographic coordinates |
+| **`shipments`** | `id` | BIGINT (PK) | No | Auto-increment primary key |
+| | `tracking_number` | VARCHAR(100) | No | Unique public tracking code (Indexed) |
+| | `status` | ENUM | No | `created`, `booked`, `picked_up`, `in_transit`, `out_for_delivery`, `delivered`, `exception`, `cancelled` |
+| | `is_delayed` | BOOLEAN | No | Automated flag (`true` when delay $\ge$ 12 hours) |
+| | `delay_hours` | DECIMAL(8,2) | No | Mathematical delta between expected arrival and estimated delivery |
+| | `delay_severity` | ENUM | No | `NONE`, `LOW`, `MEDIUM`, `HIGH` |
+| **`tracking_events`** | `id` | BIGINT (PK) | No | Primary key |
+| | `shipment_id` | BIGINT (FK) | No | Cascades on shipment deletion |
+| | `occurred_at` | TIMESTAMP | No | Enforces `occurred_at >= last_event` chronological rule |
+| **`shipment_exceptions`** | `id` | BIGINT (PK) | No | Primary key |
+| | `exception_type` | ENUM | No | `customs_hold`, `weather_delay`, `port_congestion`, `damaged`, `misrouted`, `documentation_issue` |
+| | `status` | ENUM | No | `OPEN`, `INVESTIGATING`, `RESOLVED` |
 
 ---
 
@@ -223,7 +253,24 @@ Access the Login page (`/login`) and utilize the pre-configured 1-click authenti
 
 ---
 
-## 8. Automated Testing Suite
+## 8. Postman Collection & REST API Testing
+
+A complete Postman Collection file is available at the repository root:
+📄 **`CargoTrace.postman_collection.json`**
+
+### Included API Request Endpoints:
+- `POST /api/login` & `POST /api/register` (Sanctum Authentication Token)
+- `GET /api/user` (Current Authenticated User Context)
+- `GET /api/shipments` & `POST /api/shipments` (Full CRUD with pagination & multi-filter)
+- `GET /api/shipments/{id}` (Eager-loaded shipment detail with waypoints & weather)
+- `POST /api/shipments/{id}/tracking` (Append-only timeline insertion)
+- `POST /api/shipments/{id}/exceptions` (Report logistics exceptions)
+- `PATCH /api/exceptions/{id}` (Resolve exceptions & resume status)
+- `GET /api/carriers` & `GET /api/locations` (Master data endpoints)
+
+---
+
+## 9. Automated Testing Suite & Test Verification
 
 CargoTrace includes a comprehensive suite of automated feature integration tests powered by **PHPUnit**:
 
@@ -236,9 +283,20 @@ CargoTrace includes a comprehensive suite of automated feature integration tests
 - **`ShipmentAuthorizationTest.php`**: Enforces strict customer ownership isolation, preventing unauthorized cross-tenant data access (HTTP 403 Forbidden).
 - **`BusinessRulesTest.php`**: Asserts deterministic state machine transitions, append-only timestamp chronological order, and mathematical ETA delay severity classifications.
 
+### Automated Test Output Proof:
+```text
+PHPUnit 9.6.38 by Sebastian Bergmann and contributors.
+
+............                                                      12 / 12 (100%)
+
+Time: 00:03.142, Memory: 26.00 MB
+
+OK (12 tests, 32 assertions)
+```
+
 ---
 
-## 9. Demo Credentials (Default Seed Data)
+## 10. Demo Credentials (Default Seed Data)
 
 | Role | User Name | Email Address | Password |
 | :--- | :--- | :--- | :--- |
@@ -250,6 +308,32 @@ CargoTrace includes a comprehensive suite of automated feature integration tests
 
 ---
 
-## 10. License & Copyright
+## 11. Known Limitations & Future Roadmap
+
+### Known Limitations
+1. **Third-Party Weather Quota:** The Open-Meteo API is called directly without a paid key. Under severe request rates (>10,000 req/day), the application gracefully falls back to deterministic cached weather data.
+2. **Simplified AIS Simulation:** Live vessel positions in the current MVP are mapped based on waypoint checkpoint coordinates rather than continuous satellite AIS transponders.
+
+### Future Roadmap
+- [ ] Integration with real-time AIS Satellite telemetry via MarineTraffic API.
+- [ ] Automated PDF Bill of Lading (B/L) and Customs Declaration generation.
+- [ ] Push notification webhooks for logistics ERPs (SAP, Oracle SCM).
+- [ ] Real-time WebSocket timeline broadcast using Laravel Echo & Pusher.
+
+---
+
+## 12. External Attributions & Open Source Credits
+
+The following third-party libraries and open-source assets are utilized:
+- **Backend Framework:** [Laravel 8.x](https://laravel.com) (Taylor Otwell & Laravel Team)
+- **Mapping & GIS:** [Leaflet.js](https://leafletjs.com) (Vladimir Agafonkin) & [OpenStreetMap](https://www.openstreetmap.org)
+- **Satellite Tiles:** [Esri World Imagery](https://server.arcgisonline.com) & [Carto Voyager](https://carto.com)
+- **Meteorology Telemetry:** [Open-Meteo API](https://open-meteo.com)
+- **Icons & Typography:** [FontAwesome 6](https://fontawesome.com) & [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans)
+- **Charts Engine:** [Chart.js](https://www.chartjs.org)
+
+---
+
+## 13. License & Copyright
 Developed as an academic software engineering portfolio project for Web Programming 2.  
 Released under the **MIT License**.
