@@ -11,6 +11,15 @@
 
 ---
 
+## 🌐 Live Deployment (Wasmer)
+
+- **Live Application URL:** [https://cargotrace.wasmer.app](https://cargotrace.wasmer.app)
+- **Quick Demo Access:**
+  - **1-Click Quick Demo Login:** Access the `/login` page and click any of the quick login buttons (**Admin**, **Operator**, or **Customer**) to explore role-specific consoles without manual credentials.
+  - **Live Tracking Verification:** Directly track active demo consignments on the homepage using tracking codes `CT-20261107-JKTSBY001` (On-Time maritime voyage) and `CT-20261108-SGSUB999` (Automated 32-hour weather delay exception).
+
+---
+
 ## 1. Problem Statement & Business Solution
 
 ### Industry Problem
