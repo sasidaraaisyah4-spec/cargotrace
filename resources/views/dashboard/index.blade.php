@@ -133,7 +133,7 @@
                                 {{ $s->carrier->name ?? 'N/A' }}
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $s->status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : ($s->status === 'exception' ? 'bg-rose-100 text-rose-800' : 'bg-[#D1E8FF] text-[#0B1957]') }}">
+                                <span class="inline-block whitespace-nowrap px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $s->status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : ($s->status === 'exception' ? 'bg-rose-100 text-rose-800' : 'bg-[#D1E8FF] text-[#0B1957]') }}">
                                     {{ str_replace('_', ' ', $s->status) }}
                                 </span>
                             </td>
