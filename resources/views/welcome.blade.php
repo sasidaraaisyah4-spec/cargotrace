@@ -45,35 +45,6 @@
         .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #F8F3EA; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #9ECCFA; border-radius: 9999px; }
-
-        /* 3D Isometric View & Radar Styling for Leaflet */
-        .map-3d-perspective {
-            perspective: 1200px;
-        }
-        .map-3d-stage {
-            transform: rotateX(12deg) translateZ(0);
-            transform-style: preserve-3d;
-            box-shadow: 0 25px 50px -12px rgba(11, 25, 87, 0.35), 0 0 0 1px rgba(11, 25, 87, 0.1);
-            transition: transform 0.4s ease, box-shadow 0.4s ease;
-        }
-        .map-3d-stage:hover {
-            transform: rotateX(0deg) translateZ(0);
-            box-shadow: 0 30px 60px -15px rgba(11, 25, 87, 0.45);
-        }
-        .pulse-marker-ring {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: 2px solid #0B1957;
-            position: absolute;
-            top: -9px;
-            left: -9px;
-            animation: pulse3d 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-        }
-        @keyframes pulse3d {
-            0% { transform: scale(0.6); opacity: 1; }
-            100% { transform: scale(2.2); opacity: 0; }
-        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-[#0B1957] selection:text-white relative overflow-x-hidden">
@@ -395,23 +366,17 @@
                             <span>Delayed</span>
                         </div>
 
-                        <!-- Mode Switcher: Satelit vs Default OSM -->
+                        <!-- Mode Switcher: Default OSM vs Satelit (2D) -->
                         <div class="inline-flex rounded-2xl border-2 border-[#0B1957] p-0.5 bg-[#F8F3EA] shadow-sm">
-                            <button id="btnSatellite" onclick="switchMapLayer('satellite')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow">
-                                <i class="fa-solid fa-satellite text-[11px] text-[#9ECCFA]"></i>
-                                <span>Satelit 3D</span>
-                            </button>
-                            <button id="btnDefault" onclick="switchMapLayer('default')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]">
-                                <i class="fa-solid fa-map text-[11px]"></i>
+                            <button id="btnDefault" onclick="switchMapLayer('default')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow">
+                                <i class="fa-solid fa-map text-[11px] text-[#9ECCFA]"></i>
                                 <span>Default OSM</span>
                             </button>
+                            <button id="btnSatellite" onclick="switchMapLayer('satellite')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]">
+                                <i class="fa-solid fa-satellite text-[11px]"></i>
+                                <span>Satelit</span>
+                            </button>
                         </div>
-
-                        <!-- 3D Perspective Tilt Switcher -->
-                        <button id="toggle3dBtn" onclick="toggleMap3DMode()" class="px-3.5 py-1.5 rounded-2xl bg-[#0B1957] text-[#D1E8FF] hover:bg-[#162770] hover:text-white transition flex items-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-cube text-xs text-[#9ECCFA]"></i>
-                            <span id="label3d">Tilt 3D: ON</span>
-                        </button>
 
                         <button onclick="resetGlobalMapView()" class="px-3.5 py-1.5 rounded-2xl bg-[#F8F3EA] border border-[#0B1957]/20 text-[#0B1957] hover:bg-[#D1E8FF] transition flex items-center gap-1.5">
                             <i class="fa-solid fa-arrows-rotate text-xs"></i>
@@ -420,14 +385,12 @@
                     </div>
                 </div>
 
-                <!-- Global World Map Container (Height 520px with 3D Stage) -->
-                <div class="map-3d-perspective rounded-3xl p-1">
-                    <div id="globalWorldMapStage" class="map-3d-stage rounded-3xl overflow-hidden border-2 border-[#0B1957]/20 relative">
-                        <div id="globalWorldMap" class="w-full h-[520px] z-10"></div>
-                        <div id="layerIndicatorBadge" class="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-[#0B1957]/20 text-[11px] font-bold text-[#0B1957] shadow flex items-center gap-2">
-                            <i id="layerIndicatorIcon" class="fa-solid fa-satellite text-[#0B1957]"></i>
-                            <span id="layerIndicatorText">Layer: Citra Satelit & Relief Laut &bull; Leaflet.js</span>
-                        </div>
+                <!-- Global World Map Container (Flat 2D View, Height 520px) -->
+                <div class="rounded-2xl overflow-hidden border border-[#0B1957]/15 shadow-inner relative">
+                    <div id="globalWorldMap" class="w-full h-[520px] z-10"></div>
+                    <div id="layerIndicatorBadge" class="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-[#0B1957]/20 text-[11px] font-bold text-[#0B1957] shadow flex items-center gap-2">
+                        <i id="layerIndicatorIcon" class="fa-solid fa-map text-[#0B1957]"></i>
+                        <span id="layerIndicatorText">Layer: OpenStreetMap (2D) &bull; Leaflet.js</span>
                     </div>
                 </div>
 
@@ -503,15 +466,19 @@
         </div>
     </footer>
 
-    <!-- Leaflet World Map Script -->
+    <!-- Leaflet World Map Script (2D Flat OpenStreetMap Default) -->
     <script>
         const globalMapRoutes = @json($globalMapRoutes);
         let worldMap;
         let worldBounds = [];
-        let is3DActive = true;
-        let currentLayer = 'satellite';
+        let currentLayer = 'default';
 
         // Tile Layers
+        const osmTile = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 18,
+        });
+
         const satTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             attribution: '&copy; Esri &bull; OpenStreetMap Contributors',
             maxZoom: 18,
@@ -519,11 +486,6 @@
 
         const labelTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
             attribution: '&copy; Esri',
-            maxZoom: 18,
-        });
-
-        const osmTile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 18,
         });
 
@@ -542,7 +504,7 @@
                 btnSat.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow";
                 btnDef.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]";
                 badgeIcon.className = "fa-solid fa-satellite text-[#0B1957]";
-                badgeText.innerText = "Layer: Citra Satelit & Relief Laut • Leaflet.js";
+                badgeText.innerText = "Layer: Citra Satelit (2D) • Leaflet.js";
             } else {
                 if (worldMap.hasLayer(satTile)) worldMap.removeLayer(satTile);
                 if (worldMap.hasLayer(labelTile)) worldMap.removeLayer(labelTile);
@@ -551,53 +513,31 @@
                 btnDef.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow";
                 btnSat.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]";
                 badgeIcon.className = "fa-solid fa-map text-[#0B1957]";
-                badgeText.innerText = "Layer: Standar OpenStreetMap (2D) • Leaflet.js";
+                badgeText.innerText = "Layer: OpenStreetMap (2D) • Leaflet.js";
             }
-        }
-
-        function toggleMap3DMode() {
-            const stage = document.getElementById('globalWorldMapStage');
-            const label = document.getElementById('label3d');
-            is3DActive = !is3DActive;
-            if (is3DActive) {
-                stage.classList.add('map-3d-stage');
-                label.innerText = 'Tilt 3D: ON';
-            } else {
-                stage.classList.remove('map-3d-stage');
-                label.innerText = 'Tilt 3D: OFF';
-            }
-            setTimeout(() => { worldMap.invalidateSize(); }, 350);
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            // 1. Initialize Global World Map
+            // 1. Initialize Global World Map (Flat 2D OSM)
             worldMap = L.map('globalWorldMap', {
                 zoomControl: true,
                 scrollWheelZoom: true
             }).setView([0.5, 110.0], 4);
 
-            // Default on Satellite
-            satTile.addTo(worldMap);
-            labelTile.addTo(worldMap);
+            // Default: OpenStreetMap 2D
+            osmTile.addTo(worldMap);
 
             // Draw all active routes on world map
             globalMapRoutes.forEach((route) => {
                 const isDelayed = route.is_delayed;
-                const lineColor = isDelayed ? '#f43f5e' : '#38bdf8'; // Vibrant Neon in 3D
+                const lineColor = isDelayed ? '#e11d48' : '#0B1957';
 
                 if (route.polyline && route.polyline.length > 1) {
-                    // Glow shadow line for 3D depth effect
-                    L.polyline(route.polyline, {
-                        color: isDelayed ? '#e11d48' : '#0B1957',
-                        weight: isDelayed ? 8 : 7,
-                        opacity: 0.35,
-                    }).addTo(worldMap);
-
                     const poly = L.polyline(route.polyline, {
                         color: lineColor,
                         weight: isDelayed ? 4 : 3.5,
-                        opacity: 0.95,
-                        dashArray: isDelayed ? '6, 6' : null,
+                        opacity: 0.9,
+                        dashArray: isDelayed ? '6, 6' : '8, 8',
                     }).addTo(worldMap);
 
                     poly.bindPopup(`
@@ -613,17 +553,17 @@
                     worldBounds.push(poly.getBounds());
                 }
 
-                // Markers with 3D Ring Glow
+                // Markers
                 route.points.forEach(point => {
-                    const markerColor = point.type === 'origin' ? '#38bdf8' : (point.type === 'destination' ? '#10b981' : (isDelayed ? '#f43f5e' : '#fcd34d'));
+                    const markerColor = point.type === 'origin' ? '#0B1957' : (point.type === 'destination' ? '#059669' : (isDelayed ? '#e11d48' : '#9ECCFA'));
 
                     const marker = L.circleMarker([point.latitude, point.longitude], {
-                        radius: point.type === 'checkpoint' ? 6 : 9,
+                        radius: point.type === 'checkpoint' ? 6 : 8,
                         fillColor: markerColor,
                         color: '#ffffff',
-                        weight: 2.5,
+                        weight: 2,
                         opacity: 1,
-                        fillOpacity: 0.95
+                        fillOpacity: 1
                     }).addTo(worldMap);
 
                     marker.bindPopup(`
@@ -637,31 +577,21 @@
 
             resetGlobalMapView();
 
-            // 2. Initialize Single Shipment Map if searched
+            // 2. Initialize Single Shipment Map if searched (Flat 2D OSM)
             @if($searched && $shipment && $mapData)
                 const singleMapData = @json($mapData);
                 const singleMap = L.map('shipmentMap').setView([singleMapData.current_position.latitude, singleMapData.current_position.longitude], 6);
 
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                    attribution: '&copy; Esri &bull; OpenStreetMap Contributors',
-                    maxZoom: 18,
-                }).addTo(singleMap);
-
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                     maxZoom: 18,
                 }).addTo(singleMap);
 
                 if (singleMapData.polyline && singleMapData.polyline.length > 1) {
-                    L.polyline(singleMapData.polyline, {
-                        color: '#0B1957',
-                        weight: 7,
-                        opacity: 0.35
-                    }).addTo(singleMap);
-
                     const singlePoly = L.polyline(singleMapData.polyline, {
-                        color: '#38bdf8',
+                        color: '#0B1957',
                         weight: 4,
-                        opacity: 1,
+                        opacity: 0.9,
                         dashArray: '8, 8'
                     }).addTo(singleMap);
                     singleMap.fitBounds(singlePoly.getBounds(), { padding: [40, 40] });
@@ -669,8 +599,8 @@
 
                 singleMapData.points.forEach(p => {
                     L.circleMarker([p.latitude, p.longitude], {
-                        radius: p.type === 'checkpoint' ? 6 : 9,
-                        fillColor: p.type === 'origin' ? '#38bdf8' : (p.type === 'destination' ? '#10b981' : '#fcd34d'),
+                        radius: p.type === 'checkpoint' ? 6 : 8,
+                        fillColor: p.type === 'origin' ? '#0B1957' : (p.type === 'destination' ? '#059669' : '#9ECCFA'),
                         color: '#ffffff',
                         weight: 2,
                         opacity: 1,
