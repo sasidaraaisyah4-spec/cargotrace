@@ -54,15 +54,15 @@
                     <span class="text-xs font-black text-[#0B1957] uppercase tracking-wider block">2. Data Pengirim (Sender)</span>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Nama Pengirim *</label>
-                        <input type="text" name="sender_name" value="{{ old('sender_name', auth()->user()->name) }}" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="text" name="sender_name" value="{{ old('sender_name') }}" placeholder="Contoh: Rumah Batik Bandung" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">No. Telepon *</label>
-                        <input type="text" name="sender_phone" value="{{ old('sender_phone', auth()->user()->phone ?? '+6281200000001') }}" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="tel" name="sender_phone" value="{{ old('sender_phone') }}" placeholder="Contoh: 08xxxxxxxxxx" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Alamat Lengkap Pengirim *</label>
-                        <textarea name="sender_address" rows="2" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">{{ old('sender_address') }}</textarea>
+                        <textarea name="sender_address" rows="2" placeholder="Contoh: Nama jalan, nomor, dan kota" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">{{ old('sender_address') }}</textarea>
                     </div>
                 </div>
 
@@ -71,15 +71,15 @@
                     <span class="text-xs font-black text-[#0B1957] uppercase tracking-wider block">3. Data Penerima (Recipient)</span>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Nama Penerima *</label>
-                        <input type="text" name="recipient_name" value="{{ old('recipient_name') }}" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="text" name="recipient_name" value="{{ old('recipient_name') }}" placeholder="Contoh: Toko Tekstil Semarang" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">No. Telepon *</label>
-                        <input type="text" name="recipient_phone" value="{{ old('recipient_phone') }}" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="tel" name="recipient_phone" value="{{ old('recipient_phone') }}" placeholder="Contoh: 08xxxxxxxxxx" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Alamat Lengkap Penerima *</label>
-                        <textarea name="recipient_address" rows="2" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">{{ old('recipient_address') }}</textarea>
+                        <textarea name="recipient_address" rows="2" placeholder="Contoh: Nama jalan, nomor, dan kota" required class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">{{ old('recipient_address') }}</textarea>
                     </div>
                 </div>
             </div>
@@ -89,21 +89,22 @@
                 <span class="text-xs font-black text-[#0B1957] uppercase tracking-wider block">4. Spesifikasi Layanan & Muatan</span>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-[#0B1957] font-bold mb-1">Jenis Layanan</label>
-                        <select name="service_type" class="w-full py-2.5 px-3 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
-                            <option value="regular">Regular</option>
-                            <option value="express">Express</option>
-                            <option value="cargo" selected>Cargo (Maritime/Air)</option>
-                            <option value="same_day">Same Day</option>
+                        <label class="block text-[#0B1957] font-bold mb-1">Jenis Layanan *</label>
+                        <select name="service_type" required class="w-full py-2.5 px-3 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957] invalid:text-slate-500 [&>option]:text-[#0B1957]">
+                            <option value="" disabled {{ old('service_type') ? '' : 'selected' }}>Pilih Jenis Layanan</option>
+                            <option value="regular" {{ old('service_type') === 'regular' ? 'selected' : '' }}>Regular</option>
+                            <option value="express" {{ old('service_type') === 'express' ? 'selected' : '' }}>Express</option>
+                            <option value="cargo" {{ old('service_type') === 'cargo' ? 'selected' : '' }}>Cargo (Maritime/Air)</option>
+                            <option value="same_day" {{ old('service_type') === 'same_day' ? 'selected' : '' }}>Same Day</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Kategori Kargo</label>
-                        <input type="text" name="cargo_type" value="General Machinery Cargo" placeholder="contoh: Electronics, Textiles..." class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="text" name="cargo_type" value="{{ old('cargo_type') }}" placeholder="Contoh: Tekstil" class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Total Biaya (IDR)</label>
-                        <input type="number" step="1000" name="total_price" value="2500000" class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="number" step="1000" name="total_price" value="{{ old('total_price') }}" placeholder="Contoh: 150000" class="w-full py-2.5 px-4 rounded-2xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                 </div>
             </div>
@@ -114,31 +115,31 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <div class="md:col-span-2">
                         <label class="block text-[#0B1957] font-bold mb-1">Nama Barang *</label>
-                        <input type="text" name="items[0][item_name]" value="Industrial Electric Motors" required class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="text" name="items[0][item_name]" value="{{ old('items.0.item_name') }}" placeholder="Contoh: Kotak Kain Batik" required class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Jumlah (Qty) *</label>
-                        <input type="number" name="items[0][quantity]" value="5" min="1" required class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="number" name="items[0][quantity]" value="{{ old('items.0.quantity') }}" placeholder="Contoh: 3" min="1" required class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Berat per item (kg) *</label>
-                        <input type="number" step="0.1" name="items[0][weight]" value="40" required class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="number" step="0.1" name="items[0][weight]" value="{{ old('items.0.weight') }}" placeholder="Contoh: 4" required class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Panjang (cm)</label>
-                        <input type="number" step="0.1" name="items[0][length]" value="60" class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="number" step="0.1" name="items[0][length]" value="{{ old('items.0.length') }}" placeholder="Contoh: 40" class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Lebar (cm)</label>
-                        <input type="number" step="0.1" name="items[0][width]" value="40" class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="number" step="0.1" name="items[0][width]" value="{{ old('items.0.width') }}" placeholder="Contoh: 30" class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Tinggi (cm)</label>
-                        <input type="number" step="0.1" name="items[0][height]" value="50" class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="number" step="0.1" name="items[0][height]" value="{{ old('items.0.height') }}" placeholder="Contoh: 25" class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                     <div>
                         <label class="block text-[#0B1957] font-bold mb-1">Nilai Barang (IDR)</label>
-                        <input type="number" step="1000" name="items[0][declared_value]" value="25000000" class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
+                        <input type="number" step="1000" name="items[0][declared_value]" value="{{ old('items.0.declared_value') }}" placeholder="Contoh: 1500000" class="w-full py-2 px-3 rounded-xl bg-white border border-[#0B1957]/20 text-[#0B1957]">
                     </div>
                 </div>
             </div>
