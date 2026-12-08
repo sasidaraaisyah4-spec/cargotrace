@@ -812,6 +812,7 @@
                         paint: {
                             'line-color': ['get', 'color'],
                             'line-width': ['case', ['get', 'isDelayed'], 3.5, 3],
+                            'line-dasharray': [4, 3],
                             'line-opacity': 0.92
                         }
                     });
