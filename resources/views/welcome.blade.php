@@ -237,9 +237,9 @@
                         <div class="bg-white rounded-3xl p-6 border-2 border-[#0B1957] shadow-xl flex flex-wrap items-center justify-between gap-4">
                             <div>
                                 <span class="text-xs uppercase font-bold tracking-wider text-[#0B1957]/60 block">Hasil Pelacakan Nomor Resi</span>
-                                <div class="flex items-center gap-3 mt-1">
+                                <div class="flex flex-wrap items-center gap-3 mt-1">
                                     <h2 class="text-2xl sm:text-3xl font-black text-[#0B1957] font-mono">{{ $shipment->tracking_number }}</h2>
-                                    <span class="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-600 text-white' : ($shipment->status === 'exception' ? 'bg-rose-500 text-white' : 'bg-[#0B1957] text-[#D1E8FF]') }}">
+                                    <span class="shrink-0 whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-600 text-white' : ($shipment->status === 'exception' ? 'bg-rose-500 text-white' : 'bg-[#0B1957] text-[#D1E8FF]') }}">
                                         {{ str_replace('_', ' ', $shipment->status) }}
                                     </span>
                                 </div>
