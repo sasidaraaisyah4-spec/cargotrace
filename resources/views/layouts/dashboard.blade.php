@@ -47,6 +47,7 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: #F8F3EA; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #9ECCFA; border-radius: 9999px; }
     </style>
+    @yield('styles')
 </head>
 <body class="min-h-screen flex antialiased selection:bg-[#0B1957] selection:text-white flex-col">
 
