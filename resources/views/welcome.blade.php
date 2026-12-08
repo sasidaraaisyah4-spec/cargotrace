@@ -663,6 +663,10 @@
 
                 const points = route.points;
                 const coordinates = points.map(p => [p.longitude, p.latitude]);
+                const current = route.current_position;
+                const currentPointIndex = current
+                    ? coordinates.map(([lng, lat]) => lng === current.longitude && lat === current.latitude).lastIndexOf(true)
+                    : -1;
                 if (coordinates.length > 1) {
                     routeFeatures.push({
                         type: 'Feature',
@@ -682,7 +686,8 @@
                         properties: {
                             title: p.title,
                             location: p.location || '',
-                            color: p.type === 'destination' ? '#10b981' : cargoColor
+                            color: p.type === 'destination' ? '#10b981' : cargoColor,
+                            isCurrent: pointIndex === currentPointIndex
                         },
                         geometry: {
                             type: 'Point',
@@ -691,15 +696,13 @@
                     });
                 });
 
-                const current = route.current_position;
-                if (current) {
-                    const pointIndex = points.map(p => p.longitude === current.longitude && p.latitude === current.latitude)
-                        .lastIndexOf(true);
-                    const from = points[pointIndex + 1] ? current : points[pointIndex - 1] || current;
-                    const to = points[pointIndex + 1] || current;
+                if (currentPointIndex !== -1) {
+                    const next = points[currentPointIndex + 1];
+                    const from = next ? current : points[currentPointIndex - 1] || current;
+                    const to = next || current;
                     globeVessels.push({
                         index: index,
-                        coordinates: [current.longitude, current.latitude],
+                        coordinates: coordinates[currentPointIndex],
                         bearing: CargoTraceMap.calculateBearing(from.latitude, from.longitude, to.latitude, to.longitude),
                         color: cargoColor,
                         route: route
@@ -831,7 +834,7 @@
                         type: 'circle',
                         source: 'cargo-ports',
                         paint: {
-                            'circle-radius': 5,
+                            'circle-radius': ['case', ['get', 'isCurrent'], 6, 5],
                             'circle-color': ['get', 'color'],
                             'circle-stroke-width': 2,
                             'circle-stroke-color': '#FFFFFF'
