@@ -108,79 +108,87 @@ class ExternalApiService
      * @param Shipment $shipment
      * @return array
      */
-    public function getMapData(Shipment $shipment): array
+    public function getMapData(Shipment $shipment, bool $useFallbackCoordinates = true): array
     {
-        $points = [];
-        $polyline = [];
-
         // 1. Origin Marker
         $originLoc = $shipment->originLocation;
-        $originLat = $originLoc && $originLoc->latitude ? (float) $originLoc->latitude : -6.1022;
-        $originLng = $originLoc && $originLoc->longitude ? (float) $originLoc->longitude : 106.8825;
-
-        $points[] = [
+        $origin = [
             'type' => 'origin',
             'title' => 'Asal: ' . ($originLoc ? $originLoc->name : $shipment->sender_name),
             'location' => $originLoc ? "{$originLoc->city}, {$originLoc->country_code}" : $shipment->sender_address,
-            'latitude' => $originLat,
-            'longitude' => $originLng,
+            'latitude' => $originLoc->latitude ?? ($useFallbackCoordinates ? -6.1022 : null),
+            'longitude' => $originLoc->longitude ?? ($useFallbackCoordinates ? 106.8825 : null),
             'color' => '#3b82f6', // blue
             'icon' => 'fa-circle-dot',
         ];
-        $polyline[] = [$originLat, $originLng];
+        $points = $this->hasValidCoordinates($origin) ? [$origin] : [];
+        $current = $points[0] ?? null;
 
         // 2. Chronological Checkpoints / Tracking Events with coordinates
-        $events = $shipment->trackingEvents()->orderBy('occurred_at', 'asc')->get();
+        $events = $shipment->relationLoaded('trackingEvents')
+            ? $shipment->trackingEvents->sortBy('occurred_at')
+            : $shipment->trackingEvents()->with('location')->get();
         foreach ($events as $event) {
-            $lat = $event->latitude ?? ($event->location ? $event->location->latitude : null);
-            $lng = $event->longitude ?? ($event->location ? $event->location->longitude : null);
+            $coordinates = ['latitude' => $event->latitude, 'longitude' => $event->longitude];
+            if (!$this->hasValidCoordinates($coordinates)) {
+                $coordinates = [
+                    'latitude' => $event->location->latitude ?? null,
+                    'longitude' => $event->location->longitude ?? null,
+                ];
+            }
 
-            if ($lat !== null && $lng !== null) {
-                $points[] = [
+            if ($this->hasValidCoordinates($coordinates)) {
+                $current = $coordinates;
+                $points[] = $coordinates + [
                     'type' => 'checkpoint',
                     'title' => $event->event_title,
                     'location' => $event->description,
                     'time' => $event->occurred_at->format('d M Y, H:i') . ' WIB',
                     'status' => $event->status,
-                    'latitude' => (float) $lat,
-                    'longitude' => (float) $lng,
                     'color' => $event->status === 'exception' ? '#ef4444' : '#06b6d4', // cyan or rose
                     'icon' => $event->status === 'exception' ? 'fa-triangle-exclamation' : 'fa-location-dot',
                 ];
-                $polyline[] = [(float) $lat, (float) $lng];
             }
         }
 
         // 3. Destination Marker
         $destLoc = $shipment->destinationLocation;
-        $destLat = $destLoc && $destLoc->latitude ? (float) $destLoc->latitude : -7.1985;
-        $destLng = $destLoc && $destLoc->longitude ? (float) $destLoc->longitude : 112.7335;
-
-        $points[] = [
+        $destination = [
             'type' => 'destination',
             'title' => 'Tujuan: ' . ($destLoc ? $destLoc->name : $shipment->recipient_name),
             'location' => $destLoc ? "{$destLoc->city}, {$destLoc->country_code}" : $shipment->recipient_address,
-            'latitude' => $destLat,
-            'longitude' => $destLng,
+            'latitude' => $destLoc->latitude ?? ($useFallbackCoordinates ? -7.1985 : null),
+            'longitude' => $destLoc->longitude ?? ($useFallbackCoordinates ? 112.7335 : null),
             'color' => '#10b981', // emerald
             'icon' => 'fa-flag-checkered',
         ];
-        $polyline[] = [$destLat, $destLng];
-
-        // Current location is the latest point in polyline before destination, or destination if delivered
-        $currentCoord = end($polyline);
-        if ($shipment->status !== 'delivered' && count($polyline) > 2) {
-            $currentCoord = $polyline[count($polyline) - 2];
+        if ($this->hasValidCoordinates($destination)) {
+            $points[] = $destination;
+            if ($shipment->status === 'delivered') {
+                $current = $destination;
+            }
+        }
+        if ($useFallbackCoordinates && !$current) {
+            $current = ['latitude' => -6.1022, 'longitude' => 106.8825];
         }
 
         return [
             'points' => $points,
-            'polyline' => $polyline,
-            'current_position' => [
-                'latitude' => $currentCoord[0] ?? $originLat,
-                'longitude' => $currentCoord[1] ?? $originLng,
-            ],
+            'polyline' => array_map(fn ($point) => [$point['latitude'], $point['longitude']], $points),
+            'current_position' => $current ? [
+                'latitude' => $current['latitude'],
+                'longitude' => $current['longitude'],
+            ] : null,
         ];
+    }
+
+    private function hasValidCoordinates(array $coordinates): bool
+    {
+        $latitude = $coordinates['latitude'];
+        $longitude = $coordinates['longitude'];
+
+        return $latitude !== null && abs($latitude) <= 90
+            && $longitude !== null && abs($longitude) <= 180;
     }
 
     /**

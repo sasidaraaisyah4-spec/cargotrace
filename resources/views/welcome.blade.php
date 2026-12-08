@@ -63,6 +63,12 @@
             color: #0B1957 !important;
             padding: 4px 8px !important;
         }
+        .cargo-globe-marker {
+            cursor: pointer;
+        }
+        .cargo-globe-marker > svg {
+            display: block;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-[#0B1957] selection:text-white relative overflow-x-hidden">
@@ -507,7 +513,6 @@
         let worldMap = null;
         let currentLayer = 'default';
         let globeVessels = [];
-        let globeMarkers = [];
         let globePopups = [];
 
         const DEFAULT_CENTER = [110.0, -2.5];
@@ -538,6 +543,33 @@
                 badgeIcon.className = "fa-solid fa-earth-asia text-[#0B1957]";
                 badgeText.innerText = "Globe 3D HD: OpenStreetMap • MapLibre GL";
             }
+        }
+
+        function buildGlobeRouteGeometry(coordinates) {
+            const segments = [];
+            let segment = [coordinates[0]];
+
+            for (let i = 1; i < coordinates.length; i++) {
+                const [lng, lat] = coordinates[i];
+                const [prevLng, prevLat] = coordinates[i - 1];
+                const delta = lng - prevLng;
+                if (Math.abs(delta) > 180) {
+                    const edge = delta > 0 ? -180 : 180;
+                    const unwrappedLng = lng + 2 * edge;
+                    const fraction = unwrappedLng === prevLng ? 0 : (edge - prevLng) / (unwrappedLng - prevLng);
+                    const edgeLat = prevLat + fraction * (lat - prevLat);
+
+                    segment.push([edge, edgeLat]);
+                    segments.push(segment);
+                    segment = [[-edge, edgeLat]];
+                }
+                segment.push(coordinates[i]);
+            }
+            segments.push(segment);
+
+            return segments.length === 1
+                ? { type: 'LineString', coordinates }
+                : { type: 'MultiLineString', coordinates: segments };
         }
 
         function buildGlobePopupHtml(route, cargoColor) {
@@ -585,14 +617,14 @@
             globePopups.forEach(p => { if (p && p.isOpen()) p.remove(); });
 
             worldMap.flyTo({
-                center: [vessel.lng, vessel.lat],
+                center: vessel.coordinates,
                 zoom: 5.2,
                 speed: 1.15,
                 essential: true
             });
 
             if (globePopups[index]) {
-                globePopups[index].setLngLat([vessel.lng, vessel.lat]).addTo(worldMap);
+                globePopups[index].setLngLat(vessel.coordinates).addTo(worldMap);
             }
             highlightWorldCard(index, vessel.color);
         }
@@ -629,8 +661,9 @@
                     swatch.style.backgroundColor = cargoColor;
                 }
 
-                const line = Array.isArray(route.polyline) ? route.polyline : [];
-                if (line.length > 1) {
+                const points = route.points;
+                const coordinates = points.map(p => [p.longitude, p.latitude]);
+                if (coordinates.length > 1) {
                     routeFeatures.push({
                         type: 'Feature',
                         properties: {
@@ -639,18 +672,11 @@
                             color: cargoColor,
                             isDelayed: Boolean(isDelayed)
                         },
-                        geometry: {
-                            type: 'LineString',
-                            // GeoJSON requires [longitude, latitude]
-                            coordinates: line.map(pt => [pt[1], pt[0]])
-                        }
+                        geometry: buildGlobeRouteGeometry(coordinates)
                     });
                 }
 
-                const pts = Array.isArray(route.points) ? route.points : [];
-                const { vesselPoint, bearing } = CargoTraceMap.resolveVesselPositionAndBearing(pts, line, route.status);
-
-                pts.forEach(p => {
+                points.forEach((p, pointIndex) => {
                     portFeatures.push({
                         type: 'Feature',
                         properties: {
@@ -660,17 +686,21 @@
                         },
                         geometry: {
                             type: 'Point',
-                            coordinates: [p.longitude, p.latitude]
+                            coordinates: coordinates[pointIndex]
                         }
                     });
                 });
 
-                if (vesselPoint) {
+                const current = route.current_position;
+                if (current) {
+                    const pointIndex = points.map(p => p.longitude === current.longitude && p.latitude === current.latitude)
+                        .lastIndexOf(true);
+                    const from = points[pointIndex + 1] ? current : points[pointIndex - 1] || current;
+                    const to = points[pointIndex + 1] || current;
                     globeVessels.push({
                         index: index,
-                        lat: vesselPoint.latitude,
-                        lng: vesselPoint.longitude,
-                        bearing: bearing,
+                        coordinates: [current.longitude, current.latitude],
+                        bearing: CargoTraceMap.calculateBearing(from.latitude, from.longitude, to.latitude, to.longitude),
                         color: cargoColor,
                         route: route
                     });
@@ -764,6 +794,7 @@
                     // Add Cargo Routes GeoJSON Layer
                     worldMap.addSource('cargo-routes', {
                         type: 'geojson',
+                        tolerance: 0,
                         data: {
                             type: 'FeatureCollection',
                             features: routeFeatures
@@ -781,7 +812,6 @@
                         paint: {
                             'line-color': ['get', 'color'],
                             'line-width': ['case', ['get', 'isDelayed'], 3.5, 3],
-                            'line-dasharray': [2, 1.5],
                             'line-opacity': 0.92
                         }
                     });
@@ -824,11 +854,10 @@
                     // Add Sharp SVG Cargo Ship Markers (maplibregl.Marker)
                     globeVessels.forEach((v) => {
                         const el = document.createElement('div');
-                        el.className = 'cargo-ship-marker-wrap';
-                        el.style.cursor = 'pointer';
+                        el.className = 'cargo-globe-marker';
                         el.title = `${v.route.tracking_number} (${v.route.origin} → ${v.route.destination})`;
                         el.innerHTML = `
-                            <svg class="cargo-ship-svg" width="32" height="32" viewBox="0 0 36 36" style="transform: rotate(${(v.bearing || 0).toFixed(1)}deg);" xmlns="http://www.w3.org/2000/svg">
+                            <svg class="cargo-ship-svg" width="32" height="32" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18 2.5 C21.5 6.5 24.5 11.5 24.5 17.5 L24.5 29.5 C24.5 31.4 22.9 33 21 33 L15 33 C13.1 33 11.5 31.4 11.5 29.5 L11.5 17.5 C11.5 11.5 14.5 6.5 18 2.5 Z"
                                       fill="${v.color}" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
                                 <rect x="14" y="13" width="8" height="4.2" rx="1" fill="#0B1957" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="0.8"/>
@@ -844,15 +873,21 @@
                         el.addEventListener('click', (ev) => {
                             ev.stopPropagation();
                             globePopups.forEach(p => { if (p && p !== popup && p.isOpen()) p.remove(); });
-                            popup.setLngLat([v.lng, v.lat]).addTo(worldMap);
+                            popup.setLngLat(v.coordinates).addTo(worldMap);
                             highlightWorldCard(v.index, v.color);
                         });
 
-                        const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
-                            .setLngLat([v.lng, v.lat])
+                        new maplibregl.Marker({
+                            element: el,
+                            anchor: 'center',
+                            subpixelPositioning: true,
+                            rotation: v.bearing,
+                            rotationAlignment: 'map',
+                            pitchAlignment: 'viewport'
+                        })
+                            .setLngLat(v.coordinates)
                             .addTo(worldMap);
 
-                        globeMarkers[v.index] = marker;
                         globePopups[v.index] = popup;
                     });
                 });

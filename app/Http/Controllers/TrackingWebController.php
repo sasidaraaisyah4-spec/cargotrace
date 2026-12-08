@@ -22,6 +22,8 @@ class TrackingWebController extends Controller
         $searched = false;
         $mapData = null;
         $weatherData = null;
+        $globalShipments = collect();
+        $globalMapRoutes = [];
 
         try {
             if ($trackingNumber) {
@@ -52,14 +54,11 @@ class TrackingWebController extends Controller
                 'carrier',
                 'originLocation',
                 'destinationLocation',
-                'trackingEvents' => function ($q) {
-                    $q->with('location')->orderBy('occurred_at', 'asc');
-                }
+                'trackingEvents.location',
             ])->where('status', '!=', 'cancelled')->get();
 
-            $globalMapRoutes = [];
             foreach ($globalShipments as $s) {
-                $data = $this->externalApiService->getMapData($s);
+                $data = $this->externalApiService->getMapData($s, false);
                 $globalMapRoutes[] = [
                     'id' => $s->id,
                     'tracking_number' => $s->tracking_number,
@@ -70,8 +69,8 @@ class TrackingWebController extends Controller
                     'is_delayed' => (bool) $s->is_delayed,
                     'delay_hours' => $s->delay_hours,
                     'delay_severity' => $s->delay_severity,
-                    'polyline' => $data['polyline'],
                     'points' => $data['points'],
+                    'current_position' => $data['current_position'],
                 ];
             }
         } catch (\Exception $e) {
