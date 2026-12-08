@@ -24,7 +24,9 @@
 
     <!-- FontAwesome 6 Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Leaflet.js -->
+    <!-- Globe.gl (3D Interactive WebGL Globe, Free CDN without API Key) -->
+    <script src="https://unpkg.com/globe.gl@2.35.1/dist/globe.gl.min.js"></script>
+    <!-- Leaflet.js (Used for Single Shipment Detail Map) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     @include('partials.map-helpers')
@@ -368,10 +370,10 @@
                             <span>Delayed</span>
                         </div>
 
-                        <!-- Mode Switcher: Default OSM vs Satelit (2D) -->
+                        <!-- Mode Switcher: Peta Standar vs Satelit (3D Globe) -->
                         <div class="inline-flex rounded-2xl border-2 border-[#0B1957] p-0.5 bg-[#F8F3EA] shadow-sm">
                             <button id="btnDefault" onclick="switchMapLayer('default')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow">
-                                <i class="fa-solid fa-map text-[11px] text-[#9ECCFA]"></i>
+                                <i class="fa-solid fa-earth-asia text-[11px] text-[#9ECCFA]"></i>
                                 <span>Default OSM</span>
                             </button>
                             <button id="btnSatellite" onclick="switchMapLayer('satellite')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]">
@@ -387,19 +389,39 @@
                     </div>
                 </div>
 
-                <!-- Global World Map Container (Flat 2D View, Height 520px) -->
-                <div class="rounded-2xl overflow-hidden border border-[#0B1957]/15 shadow-inner relative">
-                    <div id="globalWorldMap" class="w-full h-[520px] z-10"></div>
-                    <div id="layerIndicatorBadge" class="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-[#0B1957]/20 text-[11px] font-bold text-[#0B1957] shadow flex items-center gap-2">
-                        <i id="layerIndicatorIcon" class="fa-solid fa-map text-[#0B1957]"></i>
-                        <span id="layerIndicatorText">Layer: OpenStreetMap (2D) &bull; Leaflet.js</span>
+                <!-- Global 3D Globe Container (Space Theme, Height 520px) -->
+                <div class="rounded-2xl overflow-hidden border-2 border-[#0B1957]/20 shadow-inner relative bg-[#050A24]">
+                    <div id="globalWorldMap" class="w-full h-[520px] relative cursor-grab active:cursor-grabbing"></div>
+
+                    <!-- Floating Info Badge Bottom-Left -->
+                    <div id="layerIndicatorBadge" class="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-[#0B1957]/20 text-[11px] font-bold text-[#0B1957] shadow flex items-center gap-2 pointer-events-none">
+                        <i id="layerIndicatorIcon" class="fa-solid fa-earth-asia text-[#0B1957]"></i>
+                        <span id="layerIndicatorText">Globe 3D: Peta Standar (Bumi) &bull; Globe.gl</span>
+                    </div>
+
+                    <!-- Floating Hint Top-Right -->
+                    <div class="absolute top-3 right-3 z-20 bg-[#0B1957]/80 backdrop-blur text-[#D1E8FF] px-3 py-1.5 rounded-xl border border-[#9ECCFA]/30 text-[10px] font-semibold pointer-events-none hidden sm:flex items-center gap-1.5">
+                        <i class="fa-solid fa-hand-pointer text-[#9ECCFA]"></i>
+                        <span>Drag untuk putar &bull; Scroll untuk zoom &bull; Klik kapal untuk detail</span>
+                    </div>
+
+                    <!-- Floating Cargo Detail Popup Card inside Globe -->
+                    <div id="globePopupCard" class="hidden absolute top-4 left-4 z-30 bg-white/95 backdrop-blur rounded-2xl p-4 border-2 border-[#0B1957] shadow-2xl max-w-[260px] text-xs text-[#0B1957]">
+                        <button onclick="closeGlobePopup()" class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#F8F3EA] hover:bg-[#D1E8FF] text-[#0B1957] flex items-center justify-center text-[11px] font-bold transition" title="Tutup">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <div id="globePopupContent"></div>
                     </div>
                 </div>
 
-                <!-- Map Info & Quick Active Cargo Links -->
+                <!-- Map Info & Quick Active Cargo Links (Click card to focus on 3D Globe) -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                     @foreach($globalMapRoutes as $idx => $gr)
-                        <div class="p-4 rounded-2xl bg-[#F8F3EA] border border-[#0B1957]/10 flex items-center justify-between gap-3 text-xs">
+                        <div 
+                            id="world-card-{{ $idx }}"
+                            onclick="focusGlobeCargo({{ $idx }})"
+                            class="world-cargo-card p-4 rounded-2xl bg-[#F8F3EA] border border-[#0B1957]/10 hover:border-[#0B1957] hover:shadow-md transition cursor-pointer flex items-center justify-between gap-3 text-xs"
+                        >
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
                                     <span data-world-swatch="{{ $idx }}" class="w-3.5 h-3.5 rounded-full shrink-0 border-2 border-white shadow ring-1 ring-[#0B1957]/20 inline-block" title="Warna Ikon Kapal"></span>
@@ -407,7 +429,7 @@
                                 </div>
                                 <span class="text-[11px] text-[#0B1957]/70 block leading-snug mt-0.5">{{ $gr['origin'] }} &rarr; {{ $gr['destination'] }}</span>
                             </div>
-                            <a href="/?tracking_number={{ $gr['tracking_number'] }}" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-[#0B1957] text-white font-bold hover:bg-[#162770] transition text-[11px] inline-flex items-center gap-1.5 shadow-sm">
+                            <a href="/?tracking_number={{ $gr['tracking_number'] }}" onclick="event.stopPropagation()" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-[#0B1957] text-white font-bold hover:bg-[#162770] transition text-[11px] inline-flex items-center gap-1.5 shadow-sm">
                                 <span>Lacak Ini</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </a>
@@ -471,28 +493,21 @@
         </div>
     </footer>
 
-    <!-- Leaflet World Map Script (2D Flat OpenStreetMap Default) -->
+    <!-- 3D Globe.gl & Leaflet World Map Script -->
     <script>
         const globalMapRoutes = @json($globalMapRoutes);
-        let worldMap;
-        let worldBounds = [];
+        const globalColorMap = CargoTraceMap.buildColorMap(globalMapRoutes);
+        let worldGlobe = null;
         let currentLayer = 'default';
+        let globeVessels = [];
 
-        // Tile Layers
-        const osmTile = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 18,
-        });
+        const GLOBE_TEXTURES = {
+            default: 'https://unpkg.com/three-globe/example/img/earth-day.jpg',
+            satellite: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+            bump: 'https://unpkg.com/three-globe/example/img/earth-topology.png'
+        };
 
-        const satTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            attribution: '&copy; Esri &bull; OpenStreetMap Contributors',
-            maxZoom: 18,
-        });
-
-        const labelTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-            attribution: '&copy; Esri',
-            maxZoom: 18,
-        });
+        const DEFAULT_POV = { lat: -2.5, lng: 112.0, altitude: 1.45 };
 
         function switchMapLayer(mode) {
             currentLayer = mode;
@@ -502,112 +517,217 @@
             const badgeText = document.getElementById('layerIndicatorText');
 
             if (mode === 'satellite') {
-                if (worldMap.hasLayer(osmTile)) worldMap.removeLayer(osmTile);
-                satTile.addTo(worldMap);
-                labelTile.addTo(worldMap);
-
+                if (worldGlobe) {
+                    worldGlobe.globeImageUrl(GLOBE_TEXTURES.satellite);
+                }
                 btnSat.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow";
                 btnDef.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]";
                 badgeIcon.className = "fa-solid fa-satellite text-[#0B1957]";
-                badgeText.innerText = "Layer: Citra Satelit (2D) • Leaflet.js";
+                badgeText.innerText = "Globe 3D: Citra Satelit Bumi (Blue Marble) • Globe.gl";
             } else {
-                if (worldMap.hasLayer(satTile)) worldMap.removeLayer(satTile);
-                if (worldMap.hasLayer(labelTile)) worldMap.removeLayer(labelTile);
-                osmTile.addTo(worldMap);
-
+                if (worldGlobe) {
+                    worldGlobe.globeImageUrl(GLOBE_TEXTURES.default);
+                }
                 btnDef.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow";
                 btnSat.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]";
-                badgeIcon.className = "fa-solid fa-map text-[#0B1957]";
-                badgeText.innerText = "Layer: OpenStreetMap (2D) • Leaflet.js";
+                badgeIcon.className = "fa-solid fa-earth-asia text-[#0B1957]";
+                badgeText.innerText = "Globe 3D: Peta Standar (Bumi) • Globe.gl";
+            }
+        }
+
+        function showGlobePopup(vessel) {
+            const card = document.getElementById('globePopupCard');
+            const content = document.getElementById('globePopupContent');
+            if (!card || !content || !vessel) return;
+
+            const route = vessel.route;
+            const isDelayed = route.is_delayed;
+            content.innerHTML = `
+                <div class="flex items-center gap-2 pr-6 mb-1.5">
+                    <span class="w-3 h-3 rounded-full shrink-0 border border-[#0B1957]" style="background:${vessel.color};"></span>
+                    <strong class="font-mono text-sm text-[#0B1957]">${route.tracking_number}</strong>
+                </div>
+                <div class="text-[11px] text-[#0B1957]/70 mb-2">Carrier: <b class="text-[#0B1957]">${route.carrier}</b></div>
+                <div class="text-[11px] space-y-1 border-t border-[#0B1957]/10 pt-2">
+                    <div><b>Rute:</b> ${route.origin} &rarr; ${route.destination}</div>
+                    <div><b>Status:</b> ${String(route.status || '').toUpperCase().replace(/_/g, ' ')}</div>
+                    ${isDelayed
+                        ? `<div class="text-rose-600 font-bold">DELAY: ${route.delay_hours} Jam (${route.delay_severity})</div>`
+                        : `<div class="text-emerald-600 font-bold">Kondisi: ON-TIME</div>`}
+                </div>
+                <a href="/?tracking_number=${route.tracking_number}" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0B1957] text-white font-bold text-[11px] hover:bg-[#162770] transition">
+                    <span>Lacak Kargo Ini</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+            `;
+            card.classList.remove('hidden');
+
+            // Highlight card below globe
+            document.querySelectorAll('.world-cargo-card').forEach((el) => {
+                el.style.boxShadow = '';
+                el.style.borderColor = '';
+            });
+            const activeCard = document.getElementById(`world-card-${vessel.index}`);
+            if (activeCard) {
+                activeCard.style.borderColor = vessel.color;
+                activeCard.style.boxShadow = `0 0 0 2px ${vessel.color}`;
+            }
+        }
+
+        function closeGlobePopup() {
+            const card = document.getElementById('globePopupCard');
+            if (card) card.classList.add('hidden');
+            document.querySelectorAll('.world-cargo-card').forEach((el) => {
+                el.style.boxShadow = '';
+                el.style.borderColor = '';
+            });
+        }
+
+        function focusGlobeCargo(index) {
+            const vessel = globeVessels.find(v => v.index === index);
+            if (!vessel || !worldGlobe) return;
+            worldGlobe.pointOfView({ lat: vessel.lat, lng: vessel.lng, altitude: 0.9 }, 900);
+            showGlobePopup(vessel);
+        }
+
+        function resetGlobalMapView() {
+            closeGlobePopup();
+            if (worldGlobe) {
+                worldGlobe.pointOfView(DEFAULT_POV, 900);
             }
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            const globalColorMap = CargoTraceMap.buildColorMap(globalMapRoutes);
+            // Prepare 3D Globe datasets (Arcs, Port Points, and Ship HTML Markers)
+            const arcsData = [];
+            const portPointsData = [];
+            globeVessels = [];
 
-            // 1. Initialize Global World Map (Flat 2D OSM)
-            worldMap = L.map('globalWorldMap', {
-                zoomControl: true,
-                scrollWheelZoom: true
-            }).setView([0.5, 110.0], 4);
-
-            // Default: OpenStreetMap 2D
-            osmTile.addTo(worldMap);
-
-            // Draw all active routes & custom cargo ship markers on world map
             globalMapRoutes.forEach((route, index) => {
                 const isDelayed = route.is_delayed;
                 const key = route.tracking_number || String(route.id || index);
                 const cargoColor = globalColorMap[key] || CargoTraceMap.getDeterministicColor(route.tracking_number, route.id);
 
-                // Sync swatch color to card below map
+                // Sync bright swatch color to card below globe
                 const swatch = document.querySelector(`[data-world-swatch="${index}"]`);
                 if (swatch) {
                     swatch.style.backgroundColor = cargoColor;
                 }
 
-                const popupHtml = `
-                    <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #0B1957; min-width: 185px;">
-                        <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
-                            <span style="width:10px; height:10px; border-radius:9999px; background:${cargoColor}; border:1.5px solid #0B1957; display:inline-block;"></span>
-                            <strong style="font-size: 13px;">${route.tracking_number}</strong>
-                        </div>
-                        <div style="font-size: 11px; margin-top: 2px;">Carrier: <b>${route.carrier}</b></div>
-                        <div style="font-size: 11px;">Rute: ${route.origin} &rarr; ${route.destination}</div>
-                        ${isDelayed ? `<div style="color: #e11d48; font-weight: bold; margin-top: 4px;">DELAY: ${route.delay_hours} Jam (${route.delay_severity})</div>` : '<div style="color: #059669; font-weight: bold; margin-top: 4px;">Kondisi: ON-TIME</div>'}
-                        <a href="/?tracking_number=${route.tracking_number}" style="display:inline-block; margin-top: 8px; background: #0B1957; color: white; padding: 4px 10px; border-radius: 9999px; text-decoration: none; font-size: 10px; font-weight: bold;">Lacak Kargo Ini</a>
-                    </div>
-                `;
-
-                if (route.polyline && route.polyline.length > 1) {
-                    const poly = L.polyline(route.polyline, {
-                        color: cargoColor,
-                        weight: isDelayed ? 4 : 3.5,
-                        opacity: 0.92,
-                        dashArray: isDelayed ? '6, 6' : '8, 8',
-                    }).addTo(worldMap);
-
-                    poly.bindPopup(popupHtml);
-                    worldBounds.push(poly.getBounds());
+                const line = Array.isArray(route.polyline) ? route.polyline : [];
+                for (let i = 0; i < line.length - 1; i++) {
+                    arcsData.push({
+                        startLat: line[i][0],
+                        startLng: line[i][1],
+                        endLat: line[i + 1][0],
+                        endLng: line[i + 1][1],
+                        color: [cargoColor, cargoColor],
+                        isDelayed: isDelayed,
+                        route: route
+                    });
                 }
 
-                // Resolve ship vessel position & bearing
                 const pts = Array.isArray(route.points) ? route.points : [];
-                const { vesselPoint, bearing } = CargoTraceMap.resolveVesselPositionAndBearing(pts, route.polyline, route.status);
+                const { vesselPoint, bearing } = CargoTraceMap.resolveVesselPositionAndBearing(pts, line, route.status);
 
-                // Port/checkpoint dots (skip active vessel point)
-                pts.forEach(point => {
-                    if (vesselPoint && point.latitude === vesselPoint.latitude && point.longitude === vesselPoint.longitude) {
-                        return;
-                    }
-                    const marker = L.circleMarker([point.latitude, point.longitude], {
-                        radius: point.type === 'checkpoint' ? 4.5 : 6,
-                        fillColor: point.type === 'destination' ? '#059669' : cargoColor,
-                        color: '#ffffff',
-                        weight: 2,
-                        opacity: 1,
-                        fillOpacity: 0.95
-                    }).addTo(worldMap);
-
-                    marker.bindPopup(`
-                        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #0B1957;">
-                            <strong>${point.title}</strong><br>
-                            <span>${point.location || ''}</span>
-                        </div>
-                    `);
+                pts.forEach(p => {
+                    portPointsData.push({
+                        lat: p.latitude,
+                        lng: p.longitude,
+                        color: p.type === 'destination' ? '#10b981' : cargoColor,
+                        size: p.type === 'checkpoint' ? 0.25 : 0.4,
+                        title: p.title,
+                        location: p.location || ''
+                    });
                 });
 
-                // Custom Cargo Ship Marker
                 if (vesselPoint) {
-                    const shipMarker = L.marker([vesselPoint.latitude, vesselPoint.longitude], {
-                        icon: CargoTraceMap.createShipSvgIcon(cargoColor, bearing, false),
-                        zIndexOffset: 500
-                    }).addTo(worldMap);
-                    shipMarker.bindPopup(popupHtml);
+                    globeVessels.push({
+                        index: index,
+                        lat: vesselPoint.latitude,
+                        lng: vesselPoint.longitude,
+                        bearing: bearing,
+                        color: cargoColor,
+                        route: route
+                    });
                 }
             });
 
-            resetGlobalMapView();
+            // 1. Initialize 3D Interactive Globe (Globe.gl)
+            const globeEl = document.getElementById('globalWorldMap');
+            if (globeEl && typeof Globe === 'function') {
+                worldGlobe = Globe()(globeEl)
+                    .width(globeEl.clientWidth || 900)
+                    .height(520)
+                    .backgroundColor('#050A24')
+                    .globeImageUrl(GLOBE_TEXTURES.default)
+                    .bumpImageUrl(GLOBE_TEXTURES.bump)
+                    .atmosphereColor('#9ECCFA')
+                    .atmosphereAltitude(0.18)
+                    .arcsData(arcsData)
+                    .arcColor('color')
+                    .arcAltitudeAutoScale(0.28)
+                    .arcStroke(d => d.isDelayed ? 1.15 : 0.85)
+                    .arcDashLength(0.4)
+                    .arcDashGap(0.18)
+                    .arcDashAnimateTime(d => d.isDelayed ? 1400 : 2200)
+                    .arcLabel(d => `
+                        <div style="background:#0B1957;color:#fff;padding:6px 10px;border-radius:10px;font-size:11px;font-family:'Plus Jakarta Sans',sans-serif;border:1px solid #9ECCFA;">
+                            <strong>${d.route.tracking_number}</strong><br>
+                            <span>${d.route.origin} &rarr; ${d.route.destination}</span>
+                        </div>
+                    `)
+                    .pointsData(portPointsData)
+                    .pointColor('color')
+                    .pointAltitude(0.01)
+                    .pointRadius('size')
+                    .pointLabel(d => `<strong>${d.title}</strong><br>${d.location}`)
+                    .htmlElementsData(globeVessels)
+                    .htmlLat('lat')
+                    .htmlLng('lng')
+                    .htmlAltitude(0.025)
+                    .htmlElement(d => {
+                        const wrapper = document.createElement('div');
+                        wrapper.style.cursor = 'pointer';
+                        wrapper.style.pointerEvents = 'auto';
+                        wrapper.title = `${d.route.tracking_number} (${d.route.origin} → ${d.route.destination})`;
+                        wrapper.innerHTML = `
+                            <div class="cargo-ship-marker-wrap" style="transform: translate(-50%, -50%);">
+                                <svg class="cargo-ship-svg" width="32" height="32" viewBox="0 0 36 36" style="transform: rotate(${(d.bearing || 0).toFixed(1)}deg);" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M18 2.5 C21.5 6.5 24.5 11.5 24.5 17.5 L24.5 29.5 C24.5 31.4 22.9 33 21 33 L15 33 C13.1 33 11.5 31.4 11.5 29.5 L11.5 17.5 C11.5 11.5 14.5 6.5 18 2.5 Z"
+                                          fill="${d.color}" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+                                    <rect x="14" y="13" width="8" height="4.2" rx="1" fill="#0B1957" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="0.8"/>
+                                    <rect x="14" y="18.2" width="8" height="4.2" rx="1" fill="#0B1957" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="0.8"/>
+                                    <rect x="13.5" y="24.2" width="9" height="4.5" rx="1.2" fill="#FFFFFF" stroke="#0B1957" stroke-width="1"/>
+                                    <circle cx="18" cy="8.8" r="1.4" fill="#FFFFFF"/>
+                                </svg>
+                            </div>
+                        `;
+                        wrapper.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            focusGlobeCargo(d.index);
+                        });
+                        return wrapper;
+                    });
+
+                // Default focus on Indonesia / Southeast Asia
+                worldGlobe.pointOfView(DEFAULT_POV, 0);
+
+                // Smooth drag & zoom without auto-spin disorientation
+                const controls = worldGlobe.controls();
+                if (controls) {
+                    controls.autoRotate = false;
+                    controls.enableZoom = true;
+                    controls.minDistance = 135;
+                    controls.maxDistance = 420;
+                }
+
+                window.addEventListener('resize', () => {
+                    if (worldGlobe && globeEl) {
+                        worldGlobe.width(globeEl.clientWidth || 900);
+                    }
+                });
+            }
 
             // 2. Initialize Single Shipment Map if searched (Flat 2D OSM)
             @if($searched && $shipment && $mapData)
@@ -664,15 +784,6 @@
             @endif
         });
 
-        function resetGlobalMapView() {
-            if (worldBounds.length > 0) {
-                let combined = worldBounds[0];
-                for (let i = 1; i < worldBounds.length; i++) {
-                    combined = combined.extend(worldBounds[i]);
-                }
-                worldMap.fitBounds(combined, { padding: [50, 50] });
-            }
-        }
         // Auto-scroll to tracking result if searched
         @if($searched)
             setTimeout(() => {
