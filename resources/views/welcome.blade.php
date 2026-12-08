@@ -517,10 +517,9 @@
             maxZoom: 18,
         });
 
-        const labelTile = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; CARTO',
+        const labelTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+            attribution: '&copy; Esri',
             maxZoom: 18,
-            subdomains: 'abcd',
         });
 
         const osmTile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -648,9 +647,8 @@
                     maxZoom: 18,
                 }).addTo(singleMap);
 
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
                     maxZoom: 18,
-                    subdomains: 'abcd',
                 }).addTo(singleMap);
 
                 if (singleMapData.polyline && singleMapData.polyline.length > 1) {

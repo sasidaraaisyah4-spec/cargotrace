@@ -267,9 +267,8 @@
             maxZoom: 18,
         }).addTo(map);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 18,
-            subdomains: 'abcd',
         }).addTo(map);
 
         if (mapData.polyline && mapData.polyline.length > 1) {
