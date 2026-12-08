@@ -139,20 +139,26 @@ class CargoTraceSeeder extends Seeder
             ]
         );
 
+        $tanjongPagar = [
+            'name' => 'PSA Singapore Tanjong Pagar Terminal',
+            'latitude' => 1.2666667,
+            'longitude' => 103.8500000,
+        ];
         $locSinPort = Location::firstOrCreate(
             ['code' => 'SGSIN-PSA'],
-            [
-                'name' => 'PSA Singapore Jurong Terminal',
+            $tanjongPagar + [
                 'type' => 'port',
                 'address' => '7B Keppel Rd, Tanjong Pagar Terminal',
                 'city' => 'Singapore',
                 'state_province' => 'Central Region',
                 'postal_code' => '089055',
                 'country_code' => 'SG',
-                'latitude' => 1.2644000,
-                'longitude' => 103.8222000,
             ]
         );
+        if ($locSinPort->name === 'PSA Singapore Jurong Terminal'
+            && $locSinPort->latitude === 1.2644 && $locSinPort->longitude === 103.8222) {
+            $locSinPort->update($tanjongPagar);
+        }
 
         $locHubSby = Location::firstOrCreate(
             ['code' => 'HUB-SUB-01'],
@@ -331,21 +337,29 @@ class CargoTraceSeeder extends Seeder
             ]
         );
 
+        $singaporePickup = [
+            'description' => 'Cargo received at PSA Tanjong Pagar Terminal and verified by freight forwarder.',
+            'latitude' => $locSinPort->latitude,
+            'longitude' => $locSinPort->longitude,
+        ];
         $teSin = TrackingEvent::firstOrCreate(
             [
                 'shipment_id' => $shipment2->id,
                 'status' => 'created',
                 'event_title' => 'Export Manifest Lodged in Singapore',
             ],
-            [
+            $singaporePickup + [
                 'location_id' => $locSinPort->id,
                 'created_by' => $operator->id,
-                'description' => 'Cargo received at Jurong PSA Terminal and verified by freight forwarder.',
-                'latitude' => 1.2644000,
-                'longitude' => 103.8222000,
                 'occurred_at' => now()->subHours(68),
             ]
         );
+        if ($locSinPort->name === $tanjongPagar['name']
+            && (int) $teSin->location_id === $locSinPort->id
+            && $teSin->description === 'Cargo received at Jurong PSA Terminal and verified by freight forwarder.'
+            && $teSin->latitude === 1.2644 && $teSin->longitude === 103.8222) {
+            $teSin->update($singaporePickup);
+        }
 
         $teBatam = TrackingEvent::firstOrCreate(
             [

@@ -475,7 +475,7 @@
                     </div>
                     <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
                         <span class="text-[#9ECCFA] font-bold block mb-1">PSA Singapore Terminal</span>
-                        <p class="text-[11px] text-[#D1E8FF]/70">Jurong Logistics Park &bull; Global Transshipment Hub</p>
+                        <p class="text-[11px] text-[#D1E8FF]/70">Tanjong Pagar Terminal &bull; Global Transshipment Hub</p>
                     </div>
                     <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
                         <span class="text-[#9ECCFA] font-bold block mb-1">Surabaya Distribution Center</span>
