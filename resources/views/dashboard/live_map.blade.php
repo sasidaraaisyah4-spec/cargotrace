@@ -93,12 +93,12 @@
                             onclick="focusShipment({{ $idx }})" 
                             class="p-4 rounded-2xl border transition cursor-pointer hover:shadow-md {{ $r['is_delayed'] ? 'bg-rose-50/50 border-rose-200 hover:border-rose-400' : 'bg-[#F8F3EA]/60 border-[#0B1957]/10 hover:border-[#0B1957]' }}"
                         >
-                            <div class="flex items-center justify-between mb-1.5">
-                                <span class="font-mono font-bold text-xs text-[#0B1957] flex items-center gap-1.5">
-                                    <i class="fa-solid fa-ship text-[11px] {{ $r['is_delayed'] ? 'text-rose-600' : 'text-[#0B1957]' }}"></i>
-                                    {{ $r['tracking_number'] }}
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="font-mono font-bold text-xs text-[#0B1957] flex items-center gap-1.5 truncate">
+                                    <i class="fa-solid fa-ship text-[11px] {{ $r['is_delayed'] ? 'text-rose-600' : 'text-[#0B1957]' }} shrink-0"></i>
+                                    <span class="truncate">{{ $r['tracking_number'] }}</span>
                                 </span>
-                                <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider {{ $r['status'] === 'delivered' ? 'bg-emerald-100 text-emerald-800' : ($r['status'] === 'exception' ? 'bg-rose-100 text-rose-800' : 'bg-[#D1E8FF] text-[#0B1957]') }}">
+                                <span class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider {{ $r['status'] === 'delivered' ? 'bg-emerald-100 text-emerald-800' : ($r['status'] === 'exception' ? 'bg-rose-100 text-rose-800' : 'bg-[#D1E8FF] text-[#0B1957]') }}">
                                     {{ str_replace('_', ' ', $r['status']) }}
                                 </span>
                             </div>
