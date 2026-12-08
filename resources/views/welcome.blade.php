@@ -404,28 +404,20 @@
                     </div>
                 </div>
 
-                <!-- Global 3D Globe Container (Space Theme, Height 520px) -->
+                <!-- Global 3D HD Globe Container (MapLibre GL Globe Projection, Height 520px) -->
                 <div class="rounded-2xl overflow-hidden border-2 border-[#0B1957]/20 shadow-inner relative bg-[#050A24]">
-                    <div id="globalWorldMap" class="w-full h-[520px] relative cursor-grab active:cursor-grabbing"></div>
+                    <div id="globalWorldMap" class="w-full h-[520px] relative"></div>
 
                     <!-- Floating Info Badge Bottom-Left -->
                     <div id="layerIndicatorBadge" class="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-[#0B1957]/20 text-[11px] font-bold text-[#0B1957] shadow flex items-center gap-2 pointer-events-none">
                         <i id="layerIndicatorIcon" class="fa-solid fa-earth-asia text-[#0B1957]"></i>
-                        <span id="layerIndicatorText">Globe 3D: Peta Standar (Bumi) &bull; Globe.gl</span>
+                        <span id="layerIndicatorText">Globe 3D HD: OpenStreetMap &bull; MapLibre GL</span>
                     </div>
 
                     <!-- Floating Hint Top-Right -->
-                    <div class="absolute top-3 right-3 z-20 bg-[#0B1957]/80 backdrop-blur text-[#D1E8FF] px-3 py-1.5 rounded-xl border border-[#9ECCFA]/30 text-[10px] font-semibold pointer-events-none hidden sm:flex items-center gap-1.5">
+                    <div class="absolute top-3 right-3 z-20 bg-[#0B1957]/85 backdrop-blur text-[#D1E8FF] px-3 py-1.5 rounded-xl border border-[#9ECCFA]/30 text-[10px] font-semibold pointer-events-none hidden sm:flex items-center gap-1.5">
                         <i class="fa-solid fa-hand-pointer text-[#9ECCFA]"></i>
                         <span>Drag untuk putar &bull; Scroll untuk zoom &bull; Klik kapal untuk detail</span>
-                    </div>
-
-                    <!-- Floating Cargo Detail Popup Card inside Globe -->
-                    <div id="globePopupCard" class="hidden absolute top-4 left-4 z-30 bg-white/95 backdrop-blur rounded-2xl p-4 border-2 border-[#0B1957] shadow-2xl max-w-[260px] text-xs text-[#0B1957]">
-                        <button onclick="closeGlobePopup()" class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#F8F3EA] hover:bg-[#D1E8FF] text-[#0B1957] flex items-center justify-center text-[11px] font-bold transition" title="Tutup">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                        <div id="globePopupContent"></div>
                     </div>
                 </div>
 
