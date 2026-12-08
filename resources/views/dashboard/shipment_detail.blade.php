@@ -261,37 +261,26 @@
         const mapData = @json($mapData);
         const map = L.map('shipmentDetailMap').setView([mapData.current_position.latitude, mapData.current_position.longitude], 6);
 
-        // High-res Realistic Satellite & Ocean Relief
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            attribution: '&copy; Esri &bull; OpenStreetMap contributors',
-            maxZoom: 18,
-        }).addTo(map);
-
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        // Flat 2D OpenStreetMap Layer
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 18,
         }).addTo(map);
 
         if (mapData.polyline && mapData.polyline.length > 1) {
-            // Shadow depth line
-            L.polyline(mapData.polyline, {
-                color: '#0B1957',
-                weight: 8,
-                opacity: 0.35
-            }).addTo(map);
-
             const polyline = L.polyline(mapData.polyline, {
-                color: '#38bdf8',
+                color: '#0B1957',
                 weight: 4,
-                opacity: 0.95,
+                opacity: 0.9,
                 dashArray: '8, 8'
             }).addTo(map);
             map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
         }
 
         mapData.points.forEach(point => {
-            const markerColor = point.type === 'origin' ? '#38bdf8' : (point.type === 'destination' ? '#10b981' : '#fcd34d');
+            const markerColor = point.type === 'origin' ? '#0B1957' : (point.type === 'destination' ? '#059669' : '#9ECCFA');
             const marker = L.circleMarker([point.latitude, point.longitude], {
-                radius: point.type === 'checkpoint' ? 6 : 9,
+                radius: point.type === 'checkpoint' ? 6 : 8,
                 fillColor: markerColor,
                 color: '#ffffff',
                 weight: 2,
