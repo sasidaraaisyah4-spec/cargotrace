@@ -44,15 +44,15 @@
                     <span>Peta Seluruh Rute Aktif & Titik Checkpoint</span>
                 </div>
                 <div class="flex items-center gap-2.5 text-xs font-bold text-[#0B1957]">
-                    <!-- Layer Switcher -->
+                    <!-- Layer Switcher (2D Default OSM vs Satelit) -->
                     <div class="inline-flex rounded-xl border border-[#0B1957]/20 p-0.5 bg-white shadow-sm">
-                        <button id="btnFleetSat" onclick="switchFleetLayer('satellite')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 bg-[#0B1957] text-white">
-                            <i class="fa-solid fa-satellite text-[10px] text-[#9ECCFA]"></i>
-                            <span>Satelit 3D</span>
-                        </button>
-                        <button id="btnFleetDef" onclick="switchFleetLayer('default')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 text-[#0B1957] hover:bg-[#D1E8FF]">
-                            <i class="fa-solid fa-map text-[10px]"></i>
+                        <button id="btnFleetDef" onclick="switchFleetLayer('default')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 bg-[#0B1957] text-white">
+                            <i class="fa-solid fa-map text-[10px] text-[#9ECCFA]"></i>
                             <span>Default OSM</span>
+                        </button>
+                        <button id="btnFleetSat" onclick="switchFleetLayer('satellite')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 text-[#0B1957] hover:bg-[#D1E8FF]">
+                            <i class="fa-solid fa-satellite text-[10px]"></i>
+                            <span>Satelit</span>
                         </button>
                     </div>
 
@@ -146,7 +146,7 @@
     const labelTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 18,
     });
-    const osmTile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const osmTile = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 18,
     });
@@ -173,12 +173,11 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        // Initialize Map
+        // Initialize Map (2D OpenStreetMap Default)
         map = L.map('fleetMap').setView([-5.5, 108.5], 5);
 
-        // Default: Satellite 3D
-        satTile.addTo(map);
-        labelTile.addTo(map);
+        // Default: OpenStreetMap 2D
+        osmTile.addTo(map);
 
         // Render each shipment route
         fleetData.forEach((shipment, index) => {
@@ -188,21 +187,13 @@
             // Route Color
             const routeColor = isDelayed ? '#e11d48' : (isDelivered ? '#059669' : '#0B1957');
 
-            // Draw Linear Polyline: Origin -> Checkpoints -> Destination with 3D shadow
+            // Draw Linear Polyline: Origin -> Checkpoints -> Destination
             if (shipment.polyline && shipment.polyline.length > 1) {
-                // Shadow glow polyline
-                L.polyline(shipment.polyline, {
-                    color: '#0B1957',
-                    weight: isDelayed ? 8 : 7,
-                    opacity: 0.35,
-                    lineJoin: 'round'
-                }).addTo(map);
-
                 const poly = L.polyline(shipment.polyline, {
-                    color: isDelayed ? '#f43f5e' : (isDelivered ? '#10b981' : '#38bdf8'),
-                    weight: isDelayed ? 4.5 : 3.5,
-                    opacity: 0.95,
-                    dashArray: isDelayed ? '5, 5' : null,
+                    color: routeColor,
+                    weight: isDelayed ? 4 : 3.5,
+                    opacity: 0.9,
+                    dashArray: isDelayed ? '6, 6' : '8, 8',
                     lineJoin: 'round'
                 }).addTo(map);
 
