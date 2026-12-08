@@ -24,8 +24,9 @@
 
     <!-- FontAwesome 6 Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Globe.gl (3D Interactive WebGL Globe, Free CDN without API Key) -->
-    <script src="https://unpkg.com/globe.gl@2.35.1/dist/globe.gl.min.js"></script>
+    <!-- MapLibre GL JS v5+ (3D Globe Projection with HD Raster Tiles, Free CDN) -->
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" />
+    <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
     <!-- Leaflet.js (Used for Single Shipment Detail Map) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -48,6 +49,20 @@
         .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #F8F3EA; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #9ECCFA; border-radius: 9999px; }
+
+        /* MapLibre GL Globe Popup Styling */
+        .maplibregl-popup-content {
+            border-radius: 16px !important;
+            padding: 12px 14px !important;
+            border: 2px solid #0B1957 !important;
+            box-shadow: 0 20px 25px -5px rgba(11, 25, 87, 0.25) !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
+        .maplibregl-popup-close-button {
+            font-size: 16px !important;
+            color: #0B1957 !important;
+            padding: 4px 8px !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-[#0B1957] selection:text-white relative overflow-x-hidden">
