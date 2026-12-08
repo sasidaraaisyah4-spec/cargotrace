@@ -149,7 +149,10 @@
             <div class="bg-white p-6 rounded-3xl border border-[#0B1957]/10 shadow-xl">
                 <span class="text-[10px] uppercase font-bold tracking-wider text-[#0B1957]/50 block mb-1">Status Kargo</span>
                 <div class="flex items-center justify-between gap-3 mb-4">
-                    <span class="text-lg xl:text-xl font-black text-[#0B1957] font-mono leading-tight">{{ $shipment->tracking_number }}</span>
+                    <span class="text-lg xl:text-xl font-black text-[#0B1957] font-mono leading-tight flex items-center gap-2 min-w-0">
+                        <span id="detailTrackingSwatch" class="w-3.5 h-3.5 rounded-full shrink-0 border-2 border-white shadow ring-1 ring-[#0B1957]/20 inline-block" title="Warna Ikon Kapal"></span>
+                        <span class="truncate">{{ $shipment->tracking_number }}</span>
+                    </span>
                     <span class="shrink-0 whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : ($shipment->status === 'exception' ? 'bg-rose-100 text-rose-800' : 'bg-[#D1E8FF] text-[#0B1957]') }}">
                         {{ str_replace('_', ' ', $shipment->status) }}
                     </span>
@@ -259,6 +262,15 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const mapData = @json($mapData);
+        const trackingNumber = @json($shipment->tracking_number);
+        const shipmentStatus = @json($shipment->status);
+        const cargoColor = CargoTraceMap.getDeterministicColor(trackingNumber, {{ $shipment->id }});
+
+        const detailSwatch = document.getElementById('detailTrackingSwatch');
+        if (detailSwatch) {
+            detailSwatch.style.backgroundColor = cargoColor;
+        }
+
         const map = L.map('shipmentDetailMap').setView([mapData.current_position.latitude, mapData.current_position.longitude], 6);
 
         // Flat 2D OpenStreetMap Layer
@@ -269,27 +281,41 @@
 
         if (mapData.polyline && mapData.polyline.length > 1) {
             const polyline = L.polyline(mapData.polyline, {
-                color: '#0B1957',
+                color: cargoColor,
                 weight: 4,
-                opacity: 0.9,
+                opacity: 0.92,
                 dashArray: '8, 8'
             }).addTo(map);
             map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
         }
 
-        mapData.points.forEach(point => {
-            const markerColor = point.type === 'origin' ? '#0B1957' : (point.type === 'destination' ? '#059669' : '#9ECCFA');
+        const pts = Array.isArray(mapData.points) ? mapData.points : [];
+        const vessel = CargoTraceMap.resolveVesselPositionAndBearing(pts, mapData.polyline, shipmentStatus);
+
+        pts.forEach(point => {
+            if (vessel.vesselPoint && point.latitude === vessel.vesselPoint.latitude && point.longitude === vessel.vesselPoint.longitude) {
+                return;
+            }
+            const markerColor = point.type === 'destination' ? '#059669' : cargoColor;
             const marker = L.circleMarker([point.latitude, point.longitude], {
-                radius: point.type === 'checkpoint' ? 6 : 8,
+                radius: point.type === 'checkpoint' ? 4.5 : 6,
                 fillColor: markerColor,
                 color: '#ffffff',
                 weight: 2,
                 opacity: 1,
-                fillOpacity: 1
+                fillOpacity: 0.95
             }).addTo(map);
 
             marker.bindPopup(`<strong>${point.title}</strong><br><span style="font-size: 11px;">${point.location || ''}</span>`);
         });
+
+        if (vessel.vesselPoint) {
+            const shipMarker = L.marker([vessel.vesselPoint.latitude, vessel.vesselPoint.longitude], {
+                icon: CargoTraceMap.createShipSvgIcon(cargoColor, vessel.bearing, true),
+                zIndexOffset: 500
+            }).addTo(map);
+            shipMarker.bindPopup(`<strong>${trackingNumber}</strong><br><span style="font-size: 11px;">${vessel.vesselPoint.title || ''}</span>`);
+        }
     });
 </script>
 @endsection
