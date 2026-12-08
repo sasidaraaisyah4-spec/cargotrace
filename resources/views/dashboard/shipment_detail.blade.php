@@ -148,9 +148,9 @@
             <!-- Status & Metrics Card -->
             <div class="bg-white p-6 rounded-3xl border border-[#0B1957]/10 shadow-xl">
                 <span class="text-[10px] uppercase font-bold tracking-wider text-[#0B1957]/50 block mb-1">Status Kargo</span>
-                <div class="flex items-center justify-between mb-4">
-                    <span class="text-2xl font-black text-[#0B1957] font-mono">{{ $shipment->tracking_number }}</span>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : ($shipment->status === 'exception' ? 'bg-rose-100 text-rose-800' : 'bg-[#D1E8FF] text-[#0B1957]') }}">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <span class="text-lg xl:text-xl font-black text-[#0B1957] font-mono leading-tight">{{ $shipment->tracking_number }}</span>
+                    <span class="shrink-0 whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : ($shipment->status === 'exception' ? 'bg-rose-100 text-rose-800' : 'bg-[#D1E8FF] text-[#0B1957]') }}">
                         {{ str_replace('_', ' ', $shipment->status) }}
                     </span>
                 </div>
