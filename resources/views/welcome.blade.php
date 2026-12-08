@@ -27,6 +27,7 @@
     <!-- Leaflet.js -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    @include('partials.map-helpers')
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap');
@@ -238,6 +239,7 @@
                             <div>
                                 <span class="text-xs uppercase font-bold tracking-wider text-[#0B1957]/60 block">Hasil Pelacakan Nomor Resi</span>
                                 <div class="flex flex-wrap items-center gap-3 mt-1">
+                                    <span id="singleTrackingSwatch" class="w-4 h-4 rounded-full shrink-0 border-2 border-white shadow ring-1 ring-[#0B1957]/20 inline-block" title="Warna Ikon Kapal"></span>
                                     <h2 class="text-2xl sm:text-3xl font-black text-[#0B1957] font-mono">{{ $shipment->tracking_number }}</h2>
                                     <span class="shrink-0 whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $shipment->status === 'delivered' ? 'bg-emerald-600 text-white' : ($shipment->status === 'exception' ? 'bg-rose-500 text-white' : 'bg-[#0B1957] text-[#D1E8FF]') }}">
                                         {{ str_replace('_', ' ', $shipment->status) }}
@@ -396,10 +398,13 @@
 
                 <!-- Map Info & Quick Active Cargo Links -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                    @foreach($globalMapRoutes as $gr)
+                    @foreach($globalMapRoutes as $idx => $gr)
                         <div class="p-4 rounded-2xl bg-[#F8F3EA] border border-[#0B1957]/10 flex items-center justify-between gap-3 text-xs">
                             <div class="min-w-0 flex-1">
-                                <span class="font-mono font-bold text-[#0B1957] block truncate">{{ $gr['tracking_number'] }}</span>
+                                <div class="flex items-center gap-2">
+                                    <span data-world-swatch="{{ $idx }}" class="w-3.5 h-3.5 rounded-full shrink-0 border-2 border-white shadow ring-1 ring-[#0B1957]/20 inline-block" title="Warna Ikon Kapal"></span>
+                                    <span class="font-mono font-bold text-[#0B1957] block truncate">{{ $gr['tracking_number'] }}</span>
+                                </div>
                                 <span class="text-[11px] text-[#0B1957]/70 block leading-snug mt-0.5">{{ $gr['origin'] }} &rarr; {{ $gr['destination'] }}</span>
                             </div>
                             <a href="/?tracking_number={{ $gr['tracking_number'] }}" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-[#0B1957] text-white font-bold hover:bg-[#162770] transition text-[11px] inline-flex items-center gap-1.5 shadow-sm">
@@ -518,6 +523,8 @@
         }
 
         document.addEventListener('DOMContentLoaded', function () {
+            const globalColorMap = CargoTraceMap.buildColorMap(globalMapRoutes);
+
             // 1. Initialize Global World Map (Flat 2D OSM)
             worldMap = L.map('globalWorldMap', {
                 zoomControl: true,
@@ -527,43 +534,59 @@
             // Default: OpenStreetMap 2D
             osmTile.addTo(worldMap);
 
-            // Draw all active routes on world map
-            globalMapRoutes.forEach((route) => {
+            // Draw all active routes & custom cargo ship markers on world map
+            globalMapRoutes.forEach((route, index) => {
                 const isDelayed = route.is_delayed;
-                const lineColor = isDelayed ? '#e11d48' : '#0B1957';
+                const key = route.tracking_number || String(route.id || index);
+                const cargoColor = globalColorMap[key] || CargoTraceMap.getDeterministicColor(route.tracking_number, route.id);
+
+                // Sync swatch color to card below map
+                const swatch = document.querySelector(`[data-world-swatch="${index}"]`);
+                if (swatch) {
+                    swatch.style.backgroundColor = cargoColor;
+                }
+
+                const popupHtml = `
+                    <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #0B1957; min-width: 185px;">
+                        <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
+                            <span style="width:10px; height:10px; border-radius:9999px; background:${cargoColor}; border:1.5px solid #0B1957; display:inline-block;"></span>
+                            <strong style="font-size: 13px;">${route.tracking_number}</strong>
+                        </div>
+                        <div style="font-size: 11px; margin-top: 2px;">Carrier: <b>${route.carrier}</b></div>
+                        <div style="font-size: 11px;">Rute: ${route.origin} &rarr; ${route.destination}</div>
+                        ${isDelayed ? `<div style="color: #e11d48; font-weight: bold; margin-top: 4px;">DELAY: ${route.delay_hours} Jam (${route.delay_severity})</div>` : '<div style="color: #059669; font-weight: bold; margin-top: 4px;">Kondisi: ON-TIME</div>'}
+                        <a href="/?tracking_number=${route.tracking_number}" style="display:inline-block; margin-top: 8px; background: #0B1957; color: white; padding: 4px 10px; border-radius: 9999px; text-decoration: none; font-size: 10px; font-weight: bold;">Lacak Kargo Ini</a>
+                    </div>
+                `;
 
                 if (route.polyline && route.polyline.length > 1) {
                     const poly = L.polyline(route.polyline, {
-                        color: lineColor,
+                        color: cargoColor,
                         weight: isDelayed ? 4 : 3.5,
-                        opacity: 0.9,
+                        opacity: 0.92,
                         dashArray: isDelayed ? '6, 6' : '8, 8',
                     }).addTo(worldMap);
 
-                    poly.bindPopup(`
-                        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #0B1957; min-width: 170px;">
-                            <strong style="font-size: 13px;">${route.tracking_number}</strong>
-                            <div style="font-size: 11px; margin-top: 4px;">Carrier: <b>${route.carrier}</b></div>
-                            <div style="font-size: 11px;">Rute: ${route.origin} &rarr; ${route.destination}</div>
-                            ${isDelayed ? `<div style="color: #e11d48; font-weight: bold; margin-top: 4px;">DELAY: ${route.delay_hours} Jam (${route.delay_severity})</div>` : '<div style="color: #059669; font-weight: bold; margin-top: 4px;">Kondisi: ON-TIME</div>'}
-                            <a href="/?tracking_number=${route.tracking_number}" style="display:inline-block; margin-top: 8px; background: #0B1957; color: white; padding: 4px 10px; border-radius: 9999px; text-decoration: none; font-size: 10px; font-weight: bold;">Lacak Kargo Ini</a>
-                        </div>
-                    `);
-
+                    poly.bindPopup(popupHtml);
                     worldBounds.push(poly.getBounds());
                 }
 
-                // Markers
-                route.points.forEach(point => {
-                    const markerColor = point.type === 'origin' ? '#0B1957' : (point.type === 'destination' ? '#059669' : (isDelayed ? '#e11d48' : '#9ECCFA'));
+                // Resolve ship vessel position & bearing
+                const pts = Array.isArray(route.points) ? route.points : [];
+                const { vesselPoint, bearing } = CargoTraceMap.resolveVesselPositionAndBearing(pts, route.polyline, route.status);
 
+                // Port/checkpoint dots (skip active vessel point)
+                pts.forEach(point => {
+                    if (vesselPoint && point.latitude === vesselPoint.latitude && point.longitude === vesselPoint.longitude) {
+                        return;
+                    }
                     const marker = L.circleMarker([point.latitude, point.longitude], {
-                        radius: point.type === 'checkpoint' ? 6 : 8,
-                        fillColor: markerColor,
+                        radius: point.type === 'checkpoint' ? 4.5 : 6,
+                        fillColor: point.type === 'destination' ? '#059669' : cargoColor,
                         color: '#ffffff',
                         weight: 2,
                         opacity: 1,
-                        fillOpacity: 1
+                        fillOpacity: 0.95
                     }).addTo(worldMap);
 
                     marker.bindPopup(`
@@ -573,6 +596,15 @@
                         </div>
                     `);
                 });
+
+                // Custom Cargo Ship Marker
+                if (vesselPoint) {
+                    const shipMarker = L.marker([vesselPoint.latitude, vesselPoint.longitude], {
+                        icon: CargoTraceMap.createShipSvgIcon(cargoColor, bearing, false),
+                        zIndexOffset: 500
+                    }).addTo(worldMap);
+                    shipMarker.bindPopup(popupHtml);
+                }
             });
 
             resetGlobalMapView();
@@ -580,6 +612,15 @@
             // 2. Initialize Single Shipment Map if searched (Flat 2D OSM)
             @if($searched && $shipment && $mapData)
                 const singleMapData = @json($mapData);
+                const singleTracking = @json($shipment->tracking_number);
+                const singleStatus = @json($shipment->status);
+                const singleColor = globalColorMap[singleTracking] || CargoTraceMap.getDeterministicColor(singleTracking, {{ $shipment->id }});
+
+                const singleSwatch = document.getElementById('singleTrackingSwatch');
+                if (singleSwatch) {
+                    singleSwatch.style.backgroundColor = singleColor;
+                }
+
                 const singleMap = L.map('shipmentMap').setView([singleMapData.current_position.latitude, singleMapData.current_position.longitude], 6);
 
                 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -589,24 +630,37 @@
 
                 if (singleMapData.polyline && singleMapData.polyline.length > 1) {
                     const singlePoly = L.polyline(singleMapData.polyline, {
-                        color: '#0B1957',
+                        color: singleColor,
                         weight: 4,
-                        opacity: 0.9,
+                        opacity: 0.92,
                         dashArray: '8, 8'
                     }).addTo(singleMap);
                     singleMap.fitBounds(singlePoly.getBounds(), { padding: [40, 40] });
                 }
 
-                singleMapData.points.forEach(p => {
+                const singlePts = Array.isArray(singleMapData.points) ? singleMapData.points : [];
+                const singleVessel = CargoTraceMap.resolveVesselPositionAndBearing(singlePts, singleMapData.polyline, singleStatus);
+
+                singlePts.forEach(p => {
+                    if (singleVessel.vesselPoint && p.latitude === singleVessel.vesselPoint.latitude && p.longitude === singleVessel.vesselPoint.longitude) {
+                        return;
+                    }
                     L.circleMarker([p.latitude, p.longitude], {
-                        radius: p.type === 'checkpoint' ? 6 : 8,
-                        fillColor: p.type === 'origin' ? '#0B1957' : (p.type === 'destination' ? '#059669' : '#9ECCFA'),
+                        radius: p.type === 'checkpoint' ? 4.5 : 6,
+                        fillColor: p.type === 'destination' ? '#059669' : singleColor,
                         color: '#ffffff',
                         weight: 2,
                         opacity: 1,
-                        fillOpacity: 1
+                        fillOpacity: 0.95
                     }).addTo(singleMap).bindPopup(`<strong>${p.title}</strong><br>${p.location || ''}`);
                 });
+
+                if (singleVessel.vesselPoint) {
+                    L.marker([singleVessel.vesselPoint.latitude, singleVessel.vesselPoint.longitude], {
+                        icon: CargoTraceMap.createShipSvgIcon(singleColor, singleVessel.bearing, true),
+                        zIndexOffset: 500
+                    }).addTo(singleMap).bindPopup(`<strong>${singleTracking}</strong><br>${singleVessel.vesselPoint.title || ''}`);
+                }
             @endif
         });
 
