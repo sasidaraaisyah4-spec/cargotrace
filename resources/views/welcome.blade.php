@@ -520,22 +520,19 @@
             const badgeIcon = document.getElementById('layerIndicatorIcon');
             const badgeText = document.getElementById('layerIndicatorText');
 
+            if (worldMap && worldMap.getLayer('osm-layer')) {
+                const isSatellite = mode === 'satellite';
+                worldMap.setLayoutProperty('osm-layer', 'visibility', isSatellite ? 'none' : 'visible');
+                worldMap.setLayoutProperty('esri-sat-layer', 'visibility', isSatellite ? 'visible' : 'none');
+                worldMap.setLayoutProperty('esri-label-layer', 'visibility', isSatellite ? 'visible' : 'none');
+            }
+
             if (mode === 'satellite') {
-                if (worldMap && worldMap.isStyleLoaded()) {
-                    worldMap.setLayoutProperty('osm-layer', 'visibility', 'none');
-                    worldMap.setLayoutProperty('esri-sat-layer', 'visibility', 'visible');
-                    worldMap.setLayoutProperty('esri-label-layer', 'visibility', 'visible');
-                }
                 btnSat.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow";
                 btnDef.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]";
                 badgeIcon.className = "fa-solid fa-satellite text-[#0B1957]";
                 badgeText.innerText = "Globe 3D HD: Citra Satelit & Label • MapLibre GL";
             } else {
-                if (worldMap && worldMap.isStyleLoaded()) {
-                    worldMap.setLayoutProperty('esri-sat-layer', 'visibility', 'none');
-                    worldMap.setLayoutProperty('esri-label-layer', 'visibility', 'none');
-                    worldMap.setLayoutProperty('osm-layer', 'visibility', 'visible');
-                }
                 btnDef.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-[#0B1957] text-white shadow";
                 btnSat.className = "px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-[#0B1957] hover:bg-[#D1E8FF]";
                 badgeIcon.className = "fa-solid fa-earth-asia text-[#0B1957]";
@@ -687,6 +684,12 @@
                     container: 'globalWorldMap',
                     center: DEFAULT_CENTER,
                     zoom: DEFAULT_ZOOM,
+                    interactive: true,
+                    dragPan: true,
+                    dragRotate: true,
+                    scrollZoom: true,
+                    touchZoomRotate: true,
+                    cooperativeGestures: false,
                     pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
                     style: {
                         version: 8,
@@ -745,8 +748,18 @@
 
                 worldMap.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
 
-                worldMap.on('style.load', () => {
-                    worldMap.setProjection({ type: 'globe' });
+                // Cancel the camera transition before MapLibre starts handling the gesture.
+                const canvasContainer = worldMap.getCanvasContainer();
+                const interruptCamera = (event) => {
+                    if ((!event.touches || event.touches.length === 1) && worldMap.isEasing()) {
+                        worldMap.stop();
+                    }
+                };
+                canvasContainer.addEventListener('mousedown', interruptCamera, { capture: true, passive: true });
+                canvasContainer.addEventListener('touchstart', interruptCamera, { capture: true, passive: true });
+
+                worldMap.once('style.load', () => {
+                    switchMapLayer(currentLayer);
 
                     // Add Cargo Routes GeoJSON Layer
                     worldMap.addSource('cargo-routes', {
