@@ -68,6 +68,10 @@
         }
         .cargo-globe-marker > svg {
             display: block;
+            transform-box: view-box;
+            transform-origin: center;
+            transform: rotate(calc(var(--ship-bearing) - var(--globe-bearing, 0deg)));
+            filter: drop-shadow(0 0 3px rgba(11, 25, 87, 0.75));
         }
     </style>
 </head>
@@ -780,6 +784,9 @@
                 });
 
                 worldMap.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
+                worldMap.on('rotate', () => {
+                    globeEl.style.setProperty('--globe-bearing', `${worldMap.getBearing()}deg`);
+                });
 
                 // Cancel the camera transition before MapLibre starts handling the gesture.
                 const canvasContainer = worldMap.getCanvasContainer();
@@ -861,7 +868,7 @@
                         el.className = 'cargo-globe-marker';
                         el.title = `${v.route.tracking_number} (${v.route.origin} → ${v.route.destination})`;
                         el.innerHTML = `
-                            <svg class="cargo-ship-svg" width="32" height="32" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+                            <svg width="32" height="32" viewBox="0 -0.25 36 36" style="--ship-bearing: ${v.bearing}deg" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18 2.5 C21.5 6.5 24.5 11.5 24.5 17.5 L24.5 29.5 C24.5 31.4 22.9 33 21 33 L15 33 C13.1 33 11.5 31.4 11.5 29.5 L11.5 17.5 C11.5 11.5 14.5 6.5 18 2.5 Z"
                                       fill="${v.color}" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
                                 <rect x="14" y="13" width="8" height="4.2" rx="1" fill="#0B1957" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="0.8"/>
@@ -884,10 +891,7 @@
                         new maplibregl.Marker({
                             element: el,
                             anchor: 'center',
-                            subpixelPositioning: true,
-                            rotation: v.bearing,
-                            rotationAlignment: 'map',
-                            pitchAlignment: 'viewport'
+                            subpixelPositioning: true
                         })
                             .setLngLat(v.coordinates)
                             .addTo(worldMap);
